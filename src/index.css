@@ -1,0 +1,188 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-ink: #0C1322;
+  --color-canvas: #F8F9FB;
+  --color-gold: #B88A24;
+  --color-gold-bright: #D6A83F;
+  --color-azure: #1B4D89;
+  --color-azure-light: #2563EB;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, .font-editorial {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid #1B4D89;
+    outline-offset: 2px;
+  }
+}
+
+.academic-prose h1 {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.25;
+  margin-top: 1.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.academic-prose h2 {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.3;
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.375rem;
+  border-bottom: 1px solid rgba(12, 19, 34, 0.1);
+}
+
+.dark .academic-prose h2 {
+  border-bottom-color: rgba(248, 250, 252, 0.12);
+}
+
+.academic-prose h3 {
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  margin-top: 1.35rem;
+  margin-bottom: 0.5rem;
+}
+
+.academic-prose p {
+  font-size: 0.985rem;
+  line-height: 1.75;
+  margin-bottom: 0.95rem;
+  max-width: 74ch;
+}
+
+.academic-prose ul,
+.academic-prose ol {
+  margin: 0.75rem 0 1.15rem 1.35rem;
+  line-height: 1.7;
+}
+
+.academic-prose ul {
+  list-style-type: disc;
+}
+
+.academic-prose ol {
+  list-style-type: decimal;
+}
+
+.academic-prose li {
+  margin-bottom: 0.35rem;
+  max-width: 72ch;
+}
+
+.academic-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.25rem 0;
+  font-size: 0.9rem;
+}
+
+.academic-prose th,
+.academic-prose td {
+  border: 1px solid rgba(12, 19, 34, 0.12);
+  padding: 0.625rem 0.875rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.dark .academic-prose th,
+.dark .academic-prose td {
+  border-color: rgba(248, 250, 252, 0.14);
+}
+
+.academic-prose th {
+  font-weight: 600;
+  background-color: rgba(27, 77, 137, 0.06);
+}
+
+.dark .academic-prose th {
+  background-color: rgba(255, 255, 255, 0.06);
+}
+
+.academic-prose blockquote {
+  margin: 1.25rem 0;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid rgba(184, 138, 36, 0.28);
+  background-color: rgba(184, 138, 36, 0.05);
+  border-radius: 0.5rem;
+}
+
+.dark .academic-prose blockquote {
+  border-color: rgba(214, 168, 63, 0.28);
+  background-color: rgba(214, 168, 63, 0.08);
+}
+
+.academic-prose code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  padding: 0.125rem 0.375rem;
+  border-radius: 0.25rem;
+  background-color: rgba(12, 19, 34, 0.06);
+}
+
+.dark .academic-prose code {
+  background-color: rgba(248, 250, 252, 0.1);
+}
+
+.academic-prose pre {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  line-height: 1.6;
+  padding: 1rem;
+  border-radius: 0.5rem;
+  overflow-x: auto;
+  margin: 1rem 0;
+  background-color: #0C1322;
+  color: #F1F5F9;
+}
+
+.academic-prose pre code {
+  background: transparent;
+  padding: 0;
+  color: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+}

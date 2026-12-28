@@ -1,0 +1,258 @@
+{
+  "entities": {
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Allowlisted administrator record for RBAC.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "role": { "type": "string", "enum": ["admin", "super_admin", "editor"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Student account profile synchronized between mobile app and website.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "role": { "type": "string", "enum": ["student", "admin"] },
+        "selectedClass": { "type": "integer", "description": "CBSE Class 1 to 12" },
+        "stream": { "type": "string", "enum": ["none", "science", "commerce", "humanities", "custom"] },
+        "selectedSubjects": { "type": "array", "description": "Up to 12 selected subject IDs" },
+        "language": { "type": "string", "enum": ["en", "hi", "hinglish"] },
+        "dailyTargetMinutes": { "type": "integer" },
+        "streakDays": { "type": "integer" },
+        "totalStudyMinutes": { "type": "integer" },
+        "academicSession": { "type": "string", "maxLength": 20 },
+        "onboardingComplete": { "type": "boolean" },
+        "lastActiveDate": { "type": "string", "maxLength": 20 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "selectedClass", "stream", "selectedSubjects", "language", "dailyTargetMinutes", "streakDays", "totalStudyMinutes", "academicSession", "onboardingComplete", "createdAt", "updatedAt"]
+    },
+    "TopicProgress": {
+      "title": "TopicProgress",
+      "description": "Per-topic learning completion and reading progress.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "topicId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subjectId": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "chapterId": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "topicTitle": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "classLevel": { "type": "integer" },
+        "detailedRead": { "type": "boolean" },
+        "revisionRead": { "type": "boolean" },
+        "mindMapExplored": { "type": "boolean" },
+        "practiceAttempted": { "type": "boolean" },
+        "completed": { "type": "boolean" },
+        "timeSpentMinutes": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "topicId", "subjectId", "chapterId", "topicTitle", "classLevel", "detailedRead", "revisionRead", "mindMapExplored", "practiceAttempted", "completed", "timeSpentMinutes", "updatedAt"]
+    },
+    "BookmarkItem": {
+      "title": "BookmarkItem",
+      "description": "Student saved topic, book, note, or question bookmark.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "itemType": { "type": "string", "enum": ["topic", "book", "note", "question"] },
+        "itemId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "subjectId": { "type": "string", "maxLength": 100 },
+        "classLevel": { "type": "integer" },
+        "personalNote": { "type": "string", "maxLength": 1200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "itemType", "itemId", "title", "subjectId", "classLevel", "personalNote", "createdAt"]
+    },
+    "TestAttempt": {
+      "title": "TestAttempt",
+      "description": "In-progress or submitted browser/mobile examination attempt with recovery metadata.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "testId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "testType": { "type": "string", "enum": ["topic", "chapter", "subject", "full_syllabus", "daily", "practice", "pyq", "mock", "weak_topic", "revision"] },
+        "durationMinutes": { "type": "integer" },
+        "classLevel": { "type": "integer" },
+        "subjectId": { "type": "string", "maxLength": 100 },
+        "status": { "type": "string", "enum": ["in_progress", "submitted", "auto_submitted"] },
+        "startedAtMs": { "type": "integer" },
+        "endsAtMs": { "type": "integer" },
+        "remainingSeconds": { "type": "integer" },
+        "totalQuestions": { "type": "integer" },
+        "answeredCount": { "type": "integer" },
+        "correctCount": { "type": "integer" },
+        "wrongCount": { "type": "integer" },
+        "unansweredCount": { "type": "integer" },
+        "score": { "type": "number" },
+        "maxScore": { "type": "number" },
+        "percentage": { "type": "number" },
+        "questionIds": { "type": "array" },
+        "markedIds": { "type": "array" },
+        "answersMap": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "testId", "title", "testType", "durationMinutes", "classLevel", "subjectId", "status", "startedAtMs", "endsAtMs", "remainingSeconds", "totalQuestions", "answeredCount", "correctCount", "wrongCount", "unansweredCount", "score", "maxScore", "percentage", "questionIds", "markedIds", "answersMap", "updatedAt"]
+    },
+    "WeakTopicRecord": {
+      "title": "WeakTopicRecord",
+      "description": "Computed weak-topic accuracy tracker updated from real test results.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "topicId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "subjectId": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "chapterTitle": { "type": "string", "maxLength": 200 },
+        "topicTitle": { "type": "string", "maxLength": 200 },
+        "accuracy": { "type": "number" },
+        "attempts": { "type": "integer" },
+        "wrongCount": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "topicId", "subjectId", "chapterTitle", "topicTitle", "accuracy", "attempts", "wrongCount", "updatedAt"]
+    },
+    "ActivityEntry": {
+      "title": "ActivityEntry",
+      "description": "Chronological learning history log entry.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "kind": { "type": "string", "enum": ["note", "revision", "mindmap", "test", "bookmark", "practice"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "subtitle": { "type": "string", "maxLength": 240 },
+        "durationMinutes": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "kind", "title", "subtitle", "durationMinutes", "createdAt"]
+    },
+    "TopicContent": {
+      "title": "TopicContent",
+      "description": "Shared CMS educational content for a syllabus topic and language.",
+      "type": "object",
+      "properties": {
+        "topicId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "subjectId": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "chapterId": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "classLevel": { "type": "integer" },
+        "language": { "type": "string", "enum": ["en", "hi", "hinglish"] },
+        "detailedMarkdown": { "type": "string", "maxLength": 120000 },
+        "revisionMarkdown": { "type": "string", "maxLength": 100000 },
+        "mindMapData": { "type": "object" },
+        "detailedWordCount": { "type": "integer" },
+        "revisionWordCount": { "type": "integer" },
+        "mindMapWordCount": { "type": "integer" },
+        "status": { "type": "string", "enum": ["incomplete", "draft", "in_review", "approved"] },
+        "updatedBy": { "type": "string", "maxLength": 160 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["topicId", "subjectId", "chapterId", "classLevel", "language", "detailedMarkdown", "revisionMarkdown", "detailedWordCount", "revisionWordCount", "mindMapWordCount", "status", "updatedBy", "updatedAt"]
+    },
+    "QuestionItem": {
+      "title": "QuestionItem",
+      "description": "Shared question bank item managed in Admin CMS.",
+      "type": "object",
+      "properties": {
+        "classLevel": { "type": "integer" },
+        "subjectId": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "chapterId": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "topicId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "difficulty": { "type": "string", "enum": ["easy", "medium", "hard"] },
+        "examTag": { "type": "string", "maxLength": 80 },
+        "prompt": { "type": "string", "minLength": 5, "maxLength": 1200 },
+        "options": { "type": "array" },
+        "correctIndex": { "type": "integer" },
+        "explanation": { "type": "string", "maxLength": 2000 },
+        "language": { "type": "string", "enum": ["en", "hi", "hinglish"] },
+        "status": { "type": "string", "enum": ["draft", "verified"] },
+        "updatedBy": { "type": "string", "maxLength": 160 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["classLevel", "subjectId", "chapterId", "topicId", "difficulty", "examTag", "prompt", "options", "correctIndex", "explanation", "language", "status", "updatedBy", "updatedAt"]
+    },
+    "AcademicConfig": {
+      "title": "AcademicConfig",
+      "description": "Global academic session and platform announcement config.",
+      "type": "object",
+      "properties": {
+        "session": { "type": "string", "minLength": 4, "maxLength": 20 },
+        "noticeTitle": { "type": "string", "maxLength": 160 },
+        "noticeBody": { "type": "string", "maxLength": 600 },
+        "updatedBy": { "type": "string", "maxLength": 160 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["session", "noticeTitle", "noticeBody", "updatedBy", "updatedAt"]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "Student help and support inquiry record.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "category": { "type": "string", "enum": ["academic", "technical", "account", "content_report"] },
+        "subject": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "message": { "type": "string", "minLength": 5, "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["open", "resolved"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "email", "category", "subject", "message", "status", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Admin role allowlist for RBAC verification."
+    },
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private student profile documents (PII restricted to owner/admin)."
+    },
+    "/users/{uid}/progress/{topicKey}": {
+      "schema": { "$ref": "#/entities/TopicProgress" },
+      "description": "Per-topic learning completion synced across web and mobile."
+    },
+    "/users/{uid}/bookmarks/{bookmarkId}": {
+      "schema": { "$ref": "#/entities/BookmarkItem" },
+      "description": "Saved bookmarks and personal study notes."
+    },
+    "/users/{uid}/testAttempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/TestAttempt" },
+      "description": "Active and completed timed tests and report card records."
+    },
+    "/users/{uid}/weakTopics/{topicId}": {
+      "schema": { "$ref": "#/entities/WeakTopicRecord" },
+      "description": "Weak-topic mastery metrics derived from real test attempts."
+    },
+    "/users/{uid}/activity/{activityId}": {
+      "schema": { "$ref": "#/entities/ActivityEntry" },
+      "description": "Recent student learning activity timeline."
+    },
+    "/topicContents/{contentId}": {
+      "schema": { "$ref": "#/entities/TopicContent" },
+      "description": "Shared syllabus topic notes, revision guides, and mind maps."
+    },
+    "/questionBank/{questionId}": {
+      "schema": { "$ref": "#/entities/QuestionItem" },
+      "description": "Verified question bank items authored or approved in Admin CMS."
+    },
+    "/academicConfig/{configId}": {
+      "schema": { "$ref": "#/entities/AcademicConfig" },
+      "description": "Current academic session metadata managed by Admin CMS."
+    },
+    "/supportTickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/SupportTicket" },
+      "description": "Authenticated student help and content-report tickets."
+    }
+  }
+}

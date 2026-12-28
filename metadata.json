@@ -1,0 +1,6 @@
+{
+  "name": "SatyaRaj ONE",
+  "description": "Complete CBSE Classes 1-12 and competitive exam learning platform with full-depth study notes, revision guides, interactive mind maps, timed mock tests, analytics, and Admin CMS.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
