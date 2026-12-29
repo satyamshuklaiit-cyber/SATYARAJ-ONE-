@@ -4,11 +4,13 @@ import { useAuth } from '@/contexts/AuthContext';
 import { getSubjectsForClass } from '@/data/cbseSyllabus';
 import { listAllFlagshipContents } from '@/data/flagshipContent';
 import { VERIFIED_QUESTION_BANK } from '@/data/questionBank';
+import { type DocumentData, type QueryDocumentSnapshot } from 'firebase/firestore';
 import {
   fetchAcademicConfig,
-  listAllStudentsForAdmin,
-  listFirestoreQuestions,
-  listStoredTopicContents,
+  getVerifiedQuestionCount,
+  listFirestoreQuestionsPage,
+  listStoredTopicContentsPage,
+  listStudentsPageForAdmin,
   saveAcademicConfigAdmin,
   saveQuestionAdmin,
   saveTopicContentAdmin,
@@ -43,6 +45,17 @@ export function AdminCmsPage({
   const [students, setStudents] = useState<UserProfile[]>([]);
   const [storedContents, setStoredContents] = useState<StoredTopicContent[]>([]);
   const [remoteQuestions, setRemoteQuestions] = useState<QuestionItem[]>([]);
+  const [verifiedQCount, setVerifiedQCount] = useState<number | null>(null);
+  const [studentsCursor, setStudentsCursor] = useState<QueryDocumentSnapshot<DocumentData> | null>(null);
+  const [studentsHasMore, setStudentsHasMore] = useState(false);
+  const [studentsLoaded, setStudentsLoaded] = useState(false);
+  const [contentsCursor, setContentsCursor] = useState<QueryDocumentSnapshot<DocumentData> | null>(null);
+  const [contentsHasMore, setContentsHasMore] = useState(false);
+  const [contentsLoaded, setContentsLoaded] = useState(false);
+  const [questionsCursor, setQuestionsCursor] = useState<QueryDocumentSnapshot<DocumentData> | null>(null);
+  const [questionsHasMore, setQuestionsHasMore] = useState(false);
+  const [questionsLoaded, setQuestionsLoaded] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [sessionForm, setSessionForm] = useState({
     session: '2026-27',
     noticeTitle: 'CBSE Academic Session 2026–27 Active',
@@ -57,15 +70,87 @@ export function AdminCmsPage({
 
   useEffect(() => {
     if (!isAdmin) return;
-    listAllStudentsForAdmin().then(setStudents).catch(() => undefined);
-    listStoredTopicContents().then(setStoredContents).catch(() => undefined);
-    listFirestoreQuestions().then(setRemoteQuestions).catch(() => undefined);
     fetchAcademicConfig()
       .then((cfg) => {
         if (cfg) setSessionForm(cfg);
       })
       .catch(() => undefined);
   }, [isAdmin]);
+
+  useEffect(() => {
+    if (!isAdmin) return;
+    if (tab === 'students' && !studentsLoaded) {
+      listStudentsPageForAdmin(25)
+        .then((page) => {
+          setStudents(page.items);
+          setStudentsCursor(page.lastDoc);
+          setStudentsHasMore(page.hasMore);
+          setStudentsLoaded(true);
+        })
+        .catch(() => undefined);
+    } else if (tab === 'audit' && !contentsLoaded) {
+      listStoredTopicContentsPage(50)
+        .then((page) => {
+          setStoredContents(page.items);
+          setContentsCursor(page.lastDoc);
+          setContentsHasMore(page.hasMore);
+          setContentsLoaded(true);
+        })
+        .catch(() => undefined);
+    } else if (tab === 'questions' && !questionsLoaded) {
+      Promise.all([
+        listFirestoreQuestionsPage(25),
+        getVerifiedQuestionCount().catch(() => null),
+      ])
+        .then(([page, total]) => {
+          setRemoteQuestions(page.items);
+          setQuestionsCursor(page.lastDoc);
+          setQuestionsHasMore(page.hasMore);
+          setVerifiedQCount(total);
+          setQuestionsLoaded(true);
+        })
+        .catch(() => undefined);
+    }
+  }, [isAdmin, tab, studentsLoaded, contentsLoaded, questionsLoaded]);
+
+  const loadMoreStudents = async () => {
+    if (!studentsCursor || loadingMore) return;
+    setLoadingMore(true);
+    try {
+      const page = await listStudentsPageForAdmin(25, studentsCursor);
+      setStudents((prev) => [...prev, ...page.items]);
+      setStudentsCursor(page.lastDoc);
+      setStudentsHasMore(page.hasMore);
+    } finally {
+      setLoadingMore(false);
+    }
+  };
+
+  const loadMoreContents = async () => {
+    if (!contentsCursor || loadingMore) return;
+    setLoadingMore(true);
+    try {
+      const page = await listStoredTopicContentsPage(50, contentsCursor);
+      setStoredContents((prev) => [...prev, ...page.items]);
+      setContentsCursor(page.lastDoc);
+      setContentsHasMore(page.hasMore);
+    } finally {
+      setLoadingMore(false);
+    }
+  };
+
+  const loadMoreQuestions = async () => {
+    if (!questionsCursor || loadingMore) return;
+    setLoadingMore(true);
+    try {
+      const page = await listFirestoreQuestionsPage(25, questionsCursor);
+      setRemoteQuestions((prev) => [...prev, ...page.items]);
+      setQuestionsCursor(page.lastDoc);
+      setQuestionsHasMore(page.hasMore);
+    } finally {
+      setLoadingMore(false);
+    }
+  };
 
   const auditRows = useMemo(() => {
     const flagshipMap = new Map(
@@ -388,6 +473,18 @@ export function AdminCmsPage({
               ))}
             </tbody>
           </table>
+          {contentsHasMore && (
+            <div className="p-4 border-t border-slate-100 dark:border-slate-800 text-center">
+              <button
+                type="button"
+                onClick={loadMoreContents}
+                disabled={loadingMore}
+                className="px-4 py-2 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 text-[#0C1322] dark:text-slate-200 cursor-pointer disabled:opacity-50"
+              >
+                {loadingMore ? 'Loading…' : 'Load more saved contents'}
+              </button>
+            </div>
+          )}
         </div>
       )}
 
@@ -417,6 +514,18 @@ export function AdminCmsPage({
               ))}
             </tbody>
           </table>
+          {studentsHasMore && (
+            <div className="p-4 border-t border-slate-100 dark:border-slate-800 text-center">
+              <button
+                type="button"
+                onClick={loadMoreStudents}
+                disabled={loadingMore}
+                className="px-4 py-2 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 text-[#0C1322] dark:text-slate-200 cursor-pointer disabled:opacity-50"
+              >
+                {loadingMore ? 'Loading…' : 'Load more students'}
+              </button>
+            </div>
+          )}
         </div>
       )}
 
@@ -477,14 +586,24 @@ export function AdminCmsPage({
           </div>
           <div className="lg:col-span-7 space-y-3">
             <h2 className="font-editorial text-xl font-semibold text-[#0C1322] dark:text-white">
-              Verified Question Bank ({VERIFIED_QUESTION_BANK.length + remoteQuestions.length})
+              Verified Question Bank ({VERIFIED_QUESTION_BANK.length + (verifiedQCount ?? remoteQuestions.length)})
             </h2>
-            {[...remoteQuestions, ...VERIFIED_QUESTION_BANK].slice(0, 12).map((q) => (
+            {[...remoteQuestions, ...VERIFIED_QUESTION_BANK].slice(0, 25).map((q) => (
               <div key={q.id} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-1">
                 <p className="text-xs text-slate-500">Class {q.classLevel} · {q.examTag} · {q.difficulty}</p>
                 <p className="text-sm font-medium text-[#0C1322] dark:text-white">{q.prompt}</p>
               </div>
             ))}
+            {questionsHasMore && (
+              <button
+                type="button"
+                onClick={loadMoreQuestions}
+                disabled={loadingMore}
+                className="w-full py-2 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 text-[#0C1322] dark:text-slate-200 cursor-pointer disabled:opacity-50"
+              >
+                {loadingMore ? 'Loading…' : 'Load more verified questions'}
+              </button>
+            )}
           </div>
         </div>
       )}

@@ -13,6 +13,7 @@ import {
   testFirestoreConnection,
 } from '@/lib/firebase';
 import {
+  commitTopicProgressBatch,
   createUserProfile,
   fetchUserActivity,
   fetchUserBookmarks,
@@ -24,9 +25,8 @@ import {
   saveBookmark,
   deleteBookmark,
   updateUserProfile,
-  upsertTopicProgress,
 } from '@/lib/firestoreService';
-import { hydrateUniversalRecordsFromCloud } from '@/lib/universalCloudSync';
+import { hydrateUniversalRecordsFromLoaded } from '@/lib/universalCloudSync';
 import {
   ActivityRecord,
   BookmarkRecord,
@@ -121,7 +121,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setAttempts(att);
       setWeakTopics(wt);
       setActivity(act);
-      await hydrateUniversalRecordsFromCloud(uid);
+      hydrateUniversalRecordsFromLoaded(prog, bms);
     } catch (err) {
       console.error('Failed loading student data:', err);
     }
@@ -272,31 +272,39 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         ),
         timeSpentMinutes: (prev?.timeSpentMinutes || 0) + (record.timeSpentMinutes || 0),
       };
-      setProgress((p) => ({ ...p, [record.topicId]: merged }));
-      await upsertTopicProgress(firebaseUser.uid, merged);
-      if (record.timeSpentMinutes > 0 && profile) {
-        const nextTotal = profile.totalStudyMinutes + record.timeSpentMinutes;
+      const mergedWithTime: TopicProgressRecord = { ...merged, updatedAtMs: Date.now() };
+      setProgress((p) => ({ ...p, [record.topicId]: mergedWithTime }));
+      const deltaMinutes = Math.max(0, Math.round(record.timeSpentMinutes || 0));
+      if (deltaMinutes > 0 && profile) {
+        const nextTotal = profile.totalStudyMinutes + deltaMinutes;
         setProfile((p) => (p ? { ...p, totalStudyMinutes: nextTotal } : p));
-        await updateUserProfile(firebaseUser.uid, { totalStudyMinutes: nextTotal });
       }
-      if (activityTitle) {
-        await logActivity(firebaseUser.uid, {
-          kind: record.mindMapExplored && !prev?.mindMapExplored
-            ? 'mindmap'
-            : record.revisionRead && !prev?.revisionRead
-              ? 'revision'
-              : record.practiceAttempted && !prev?.practiceAttempted
-                ? 'practice'
-                : 'note',
-          title: activityTitle,
-          subtitle: `Class ${record.classLevel} · ${record.topicTitle}`,
-          durationMinutes: record.timeSpentMinutes || 5,
-        });
-        const nextAct = await fetchUserActivity(firebaseUser.uid).catch(() => activity);
-        setActivity(nextAct);
+      const createdActivity = await commitTopicProgressBatch({
+        uid: firebaseUser.uid,
+        record: mergedWithTime,
+        isExistingProgress: Boolean(prev),
+        deltaStudyMinutes: deltaMinutes,
+        updateProfileMinutes: Boolean(profile && deltaMinutes > 0),
+        activityEntry: activityTitle
+          ? {
+              kind: record.mindMapExplored && !prev?.mindMapExplored
+                ? 'mindmap'
+                : record.revisionRead && !prev?.revisionRead
+                  ? 'revision'
+                  : record.practiceAttempted && !prev?.practiceAttempted
+                    ? 'practice'
+                    : 'note',
+              title: activityTitle,
+              subtitle: `Class ${record.classLevel} · ${record.topicTitle}`,
+              durationMinutes: deltaMinutes || 5,
+            }
+          : undefined,
+      });
+      if (createdActivity) {
+        setActivity((prevAct) => [createdActivity, ...prevAct].slice(0, 25));
       }
     },
-    [firebaseUser, progress, profile, activity],
+    [firebaseUser, progress, profile],
   );
 
   const toggleBookmarkItem = useCallback(

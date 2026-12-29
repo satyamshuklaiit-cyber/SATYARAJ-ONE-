@@ -1,6 +1,6 @@
-import { collection, doc, getDocs, limit, query, serverTimestamp, setDoc, deleteDoc, where, Timestamp } from 'firebase/firestore';
+import { collection, doc, getDocs, limit, query, serverTimestamp, setDoc, deleteDoc, where, writeBatch, Timestamp } from 'firebase/firestore';
 import { auth, db } from './firebase';
-import { sanitizeId } from '@/types/platform';
+import { BookmarkRecord, TopicProgressRecord, sanitizeId } from '@/types/platform';
 import { MistakeBankEntry, SpacedRevisionEntry } from '@/types/universalChapter';
 import {
   getMistakeBank,
@@ -102,8 +102,27 @@ export async function syncMistakeToCloud(entry: MistakeBankEntry): Promise<void>
 export async function syncMistakesBatchToCloud(entries: MistakeBankEntry[]): Promise<void> {
   const uid = getSignedInVerifiedUid();
   if (!uid || entries.length === 0) return;
-  // Cap per-submission writes to keep quota lean
-  await Promise.allSettled(entries.slice(0, 20).map((e) => syncMistakeToCloud(e)));
+  // Write up to 20 mistakes atomically in a single Firestore writeBatch to keep quota and round-trips minimal
+  try {
+    const batch = writeBatch(db);
+    for (const entry of entries.slice(0, 20)) {
+      const itemKey = sanitizeId(`mk_${entry.id}`).slice(0, 120);
+      const docId = sanitizeId(`question_${itemKey}`);
+      batch.set(doc(db, 'users', uid, 'bookmarks', docId), {
+        ownerId: uid,
+        itemType: 'question',
+        itemId: itemKey,
+        title: entry.questionText.slice(0, 195),
+        subjectId: `${entry.exam}::${entry.subject}`.slice(0, 98),
+        classLevel: 12,
+        personalNote: encodeMistakePayload(entry),
+        createdAt: serverTimestamp(),
+      });
+    }
+    await batch.commit();
+  } catch {
+    // Graceful no-op for offline/unverified accounts; localStorage stays intact
+  }
 }
 
 export async function deleteMistakeFromCloud(mistakeId: string): Promise<void> {
@@ -176,18 +195,15 @@ export async function syncUniversalBookmarkToCloud(
 }
 
 /**
- * Pulls the logged-in student's saved Universal records (Spaced Revision queue,
- * Quick Resume, Mistake Bank, and Universal Bookmarks) from Firestore using the
- * existing rule-validated collections (`progress` & `bookmarks`) and merges them
- * cleanly with any local browser records.
+ * Hydrates Universal records (Spaced Revision queue, Quick Resume, Mistake Bank,
+ * and Universal Bookmarks) from progress and bookmark records ALREADY loaded by
+ * AuthContext — zero additional Firestore reads.
  */
-export async function hydrateUniversalRecordsFromCloud(uid: string): Promise<void> {
+export function hydrateUniversalRecordsFromLoaded(
+  progressMap: Record<string, TopicProgressRecord>,
+  bookmarks: BookmarkRecord[],
+): void {
   try {
-    const [progSnap, bmSnap] = await Promise.all([
-      getDocs(query(collection(db, 'users', uid, 'progress'), where('ownerId', '==', uid), limit(150))),
-      getDocs(query(collection(db, 'users', uid, 'bookmarks'), where('ownerId', '==', uid), limit(150))),
-    ]);
-
     // 1. Merge Spaced Revisions & Quick Resume
     const revMap = new Map<string, SpacedRevisionEntry>();
     for (const local of getSpacedRevisions()) {
@@ -195,12 +211,11 @@ export async function hydrateUniversalRecordsFromCloud(uid: string): Promise<voi
     }
 
     let newestCloudRev: SpacedRevisionEntry | null = null;
-    progSnap.docs.forEach((snap) => {
-      const d = snap.data();
+    for (const d of Object.values(progressMap)) {
       const tid = String(d.topicId || '');
-      if (!tid.startsWith('rev_')) return;
+      if (!tid.startsWith('rev_')) continue;
       const chapterId = String(d.chapterId || tid.slice(4));
-      if (!chapterId) return;
+      if (!chapterId) continue;
       const rawSubj = String(d.subjectId || 'General::General');
       const [examPart, subjPart] = rawSubj.includes('::')
         ? rawSubj.split('::')
@@ -212,7 +227,7 @@ export async function hydrateUniversalRecordsFromCloud(uid: string): Promise<voi
           : d.revisionRead
             ? 'day7'
             : 'day1';
-      const updatedMs = toMillis(d.updatedAt);
+      const updatedMs = d.updatedAtMs || Date.now();
       const nextDueMs =
         stage === 'mastered'
           ? updatedMs + 90 * DAY_MS
@@ -238,7 +253,7 @@ export async function hydrateUniversalRecordsFromCloud(uid: string): Promise<voi
       if (!newestCloudRev || updatedMs > newestCloudRev.lastStudiedMs) {
         newestCloudRev = cloudEntry;
       }
-    });
+    }
 
     const mergedRevisions = Array.from(revMap.values()).sort(
       (a, b) => b.lastStudiedMs - a.lastStudiedMs,
@@ -262,8 +277,7 @@ export async function hydrateUniversalRecordsFromCloud(uid: string): Promise<voi
     }
     const bmSet = new Set<string>(getUniversalBookmarks());
 
-    bmSnap.docs.forEach((snap) => {
-      const d = snap.data();
+    for (const d of bookmarks) {
       const itemId = String(d.itemId || '');
       if (d.itemType === 'question' && itemId.startsWith('mk_')) {
         const decoded = decodeMistakeDoc(String(d.title || ''), String(d.personalNote || ''));
@@ -277,10 +291,58 @@ export async function hydrateUniversalRecordsFromCloud(uid: string): Promise<voi
         const chId = String(d.personalNote || itemId.slice(4));
         if (chId) bmSet.add(chId);
       }
-    });
+    }
 
     replaceMistakeBankFromMerge(Array.from(mistakeMap.values()));
     replaceUniversalBookmarksFromMerge(Array.from(bmSet));
+  } catch {
+    // Keep existing local data intact if merge fails
+  }
+}
+
+/**
+ * Fallback standalone cloud hydration when called outside AuthContext.
+ */
+export async function hydrateUniversalRecordsFromCloud(uid: string): Promise<void> {
+  try {
+    const [progSnap, bmSnap] = await Promise.all([
+      getDocs(query(collection(db, 'users', uid, 'progress'), where('ownerId', '==', uid), limit(150))),
+      getDocs(query(collection(db, 'users', uid, 'bookmarks'), where('ownerId', '==', uid), limit(150))),
+    ]);
+    const progressMap: Record<string, TopicProgressRecord> = {};
+    progSnap.docs.forEach((snap) => {
+      const d = snap.data();
+      progressMap[String(d.topicId)] = {
+        ownerId: String(d.ownerId),
+        topicId: String(d.topicId),
+        subjectId: String(d.subjectId),
+        chapterId: String(d.chapterId),
+        topicTitle: String(d.topicTitle),
+        classLevel: Number(d.classLevel || 12),
+        detailedRead: Boolean(d.detailedRead),
+        revisionRead: Boolean(d.revisionRead),
+        mindMapExplored: Boolean(d.mindMapExplored),
+        practiceAttempted: Boolean(d.practiceAttempted),
+        completed: Boolean(d.completed),
+        timeSpentMinutes: Number(d.timeSpentMinutes || 0),
+        updatedAtMs: toMillis(d.updatedAt),
+      };
+    });
+    const bookmarks: BookmarkRecord[] = bmSnap.docs.map((snap) => {
+      const d = snap.data();
+      return {
+        id: snap.id,
+        ownerId: String(d.ownerId),
+        itemType: d.itemType,
+        itemId: String(d.itemId),
+        title: String(d.title),
+        subjectId: String(d.subjectId || ''),
+        classLevel: Number(d.classLevel || 0),
+        personalNote: String(d.personalNote || ''),
+        createdAtMs: toMillis(d.createdAt),
+      };
+    });
+    hydrateUniversalRecordsFromLoaded(progressMap, bookmarks);
   } catch {
     // Keep existing local data intact if Firestore read is unavailable
   }

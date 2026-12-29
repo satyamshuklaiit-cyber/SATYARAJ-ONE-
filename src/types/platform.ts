@@ -149,6 +149,7 @@ export interface TopicProgressRecord {
   practiceAttempted: boolean;
   completed: boolean;
   timeSpentMinutes: number;
+  updatedAtMs?: number;
 }
 
 export interface BookmarkRecord {

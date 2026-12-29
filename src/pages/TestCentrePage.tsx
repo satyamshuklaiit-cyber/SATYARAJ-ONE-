@@ -25,10 +25,9 @@ import {
 } from '@/data/examPresets';
 import { findSubjectById, findTopicLocation, getSubjectsForClass } from '@/data/cbseSyllabus';
 import {
+  commitTestSubmissionEffectsBatch,
   listFirestoreQuestions,
-  logActivity,
   saveTestAttempt,
-  upsertWeakTopic,
 } from '@/lib/firestoreService';
 import { useAuth } from '@/contexts/AuthContext';
 import {
@@ -409,17 +408,12 @@ export function TestCentrePage({
       await persistProgress(completedAttempt, false, numericDrafts);
 
       if (firebaseUser) {
-        await logActivity(firebaseUser.uid, {
-          kind: 'test',
-          title: `Completed ${completedAttempt.title}`,
-          subtitle: `${completedAttempt.correctCount}/${completedAttempt.totalQuestions} correct · ${formatScore(score)}/${formatScore(maxScore)} (${percentage}%)`,
-          durationMinutes: Math.max(1, Math.round((Date.now() - completedAttempt.startedAtMs) / 60000)),
-        }).catch(() => undefined);
-
-        for (const [tid, st] of Object.entries(topicStats)) {
-          const acc = Math.round(((st.attempts - st.wrong) / st.attempts) * 100);
-          if (acc < 75) {
-            await upsertWeakTopic(firebaseUser.uid, {
+        const existingWeakTopicIds = new Set(weakTopics.map((wt) => sanitizeId(wt.topicId)));
+        const weakUpdates = Object.entries(topicStats)
+          .map(([tid, st]) => {
+            const acc = Math.round(((st.attempts - st.wrong) / st.attempts) * 100);
+            if (acc >= 75) return null;
+            return {
               ownerId: firebaseUser.uid,
               topicId: tid,
               subjectId: st.subjectId,
@@ -428,9 +422,21 @@ export function TestCentrePage({
               accuracy: acc,
               attempts: st.attempts,
               wrongCount: st.wrong,
-            }).catch(() => undefined);
-          }
-        }
+            };
+          })
+          .filter((x): x is NonNullable<typeof x> => x !== null);
+
+        await commitTestSubmissionEffectsBatch({
+          uid: firebaseUser.uid,
+          activityEntry: {
+            kind: 'test',
+            title: `Completed ${completedAttempt.title}`,
+            subtitle: `${completedAttempt.correctCount}/${completedAttempt.totalQuestions} correct · ${formatScore(score)}/${formatScore(maxScore)} (${percentage}%)`,
+            durationMinutes: Math.max(1, Math.round((Date.now() - completedAttempt.startedAtMs) / 60000)),
+          },
+          weakTopics: weakUpdates,
+          existingWeakTopicIds,
+        }).catch(() => undefined);
         refreshStudentData().catch(() => undefined);
       }
 
@@ -441,7 +447,7 @@ export function TestCentrePage({
       setActiveQuestions([]);
       submitLockRef.current = false;
     },
-    [activeAttempt, activeQuestions, numericDrafts, remainingSeconds, persistProgress, firebaseUser, refreshStudentData],
+    [activeAttempt, activeQuestions, numericDrafts, remainingSeconds, persistProgress, firebaseUser, weakTopics, refreshStudentData],
   );
 
   // Live countdown timer & auto-submission

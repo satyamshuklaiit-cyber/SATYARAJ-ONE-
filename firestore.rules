@@ -449,7 +449,10 @@ service cloud.firestore {
       allow create: if isValidId(uid) && isVerified() && isOwner(uid)
         && isValidUserProfile(incoming())
         && incoming().uid == request.auth.uid
+        && incoming().email == request.auth.token.email
         && incoming().role == 'student'
+        && incoming().totalStudyMinutes == 0
+        && incoming().streakDays <= 1
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time;
       allow update: if isValidId(uid) && isVerified() && isValidUserProfile(incoming()) && (
@@ -460,6 +463,12 @@ service cloud.firestore {
           && incoming().role == existing().role
           && incoming().createdAt == existing().createdAt
           && incoming().updatedAt == request.time
+          && incoming().totalStudyMinutes >= existing().totalStudyMinutes
+          && (
+            incoming().streakDays == existing().streakDays
+            || incoming().streakDays == existing().streakDays + 1
+            || incoming().streakDays == 1
+          )
           && incoming().diff(existing()).affectedKeys().hasOnly([
             'displayName', 'selectedClass', 'stream', 'selectedSubjects',
             'language', 'dailyTargetMinutes', 'streakDays', 'totalStudyMinutes',
@@ -494,7 +503,12 @@ service cloud.firestore {
                 'detailedRead', 'revisionRead', 'mindMapExplored',
                 'practiceAttempted', 'completed', 'timeSpentMinutes', 'updatedAt'
               ])
-            ) || isAdmin()
+            ) || (
+              isAdmin()
+              && incoming().ownerId == existing().ownerId
+              && incoming().topicId == existing().topicId
+              && incoming().updatedAt == request.time
+            )
           );
         allow delete: if isValidId(uid) && isValidId(topicKey) && (isOwner(uid) || isAdmin());
       }
@@ -515,7 +529,12 @@ service cloud.firestore {
               && incoming().itemId == existing().itemId
               && incoming().createdAt == existing().createdAt
               && incoming().diff(existing()).affectedKeys().hasOnly(['personalNote', 'title'])
-            ) || isAdmin()
+            ) || (
+              isAdmin()
+              && incoming().ownerId == existing().ownerId
+              && incoming().itemId == existing().itemId
+              && incoming().createdAt == existing().createdAt
+            )
           );
         allow delete: if isValidId(uid) && isValidId(bookmarkId) && (isOwner(uid) || isAdmin());
       }
@@ -542,7 +561,13 @@ service cloud.firestore {
                 'wrongCount', 'unansweredCount', 'score', 'percentage',
                 'markedIds', 'answersMap', 'updatedAt'
               ])
-            ) || isAdmin()
+            ) || (
+              isAdmin()
+              && incoming().ownerId == existing().ownerId
+              && incoming().testId == existing().testId
+              && incoming().startedAtMs == existing().startedAtMs
+              && incoming().updatedAt == request.time
+            )
           );
         allow delete: if isValidId(uid) && isValidId(attemptId) && isAdmin();
       }
@@ -565,7 +590,12 @@ service cloud.firestore {
               && incoming().diff(existing()).affectedKeys().hasOnly([
                 'accuracy', 'attempts', 'wrongCount', 'updatedAt'
               ])
-            ) || isAdmin()
+            ) || (
+              isAdmin()
+              && incoming().ownerId == existing().ownerId
+              && incoming().topicId == existing().topicId
+              && incoming().updatedAt == request.time
+            )
           );
         allow delete: if isValidId(uid) && isValidId(topicId) && (isOwner(uid) || isAdmin());
       }
@@ -583,10 +613,10 @@ service cloud.firestore {
       }
     }
 
-    // 3. Shared CMS Educational Content (public read for approved/guest catalog, admin write)
+    // 3. Shared CMS Educational Content (public read for approved content only; admin full access)
     match /topicContents/{contentId} {
-      allow get: if isValidId(contentId);
-      allow list: if resource.data.status in ['incomplete', 'draft', 'in_review', 'approved'];
+      allow get: if isValidId(contentId) && (resource == null || resource.data.status == 'approved' || isAdmin());
+      allow list: if resource.data.status == 'approved' || isAdmin();
       allow create: if isValidId(contentId) && isAdmin()
         && isValidTopicContent(incoming())
         && incoming().updatedAt == request.time;
@@ -664,16 +694,21 @@ service cloud.firestore {
       allow delete: if isValidId(docId) && isAdmin();
     }
 
-    // 9. CBSE Content Factory Bilingual Chapters (public read; verified students may auto-fill missing/pending chapters to live once; admins have full control)
+    // 9. CBSE Content Factory Bilingual Chapters (public read for live chapters only; verified students may auto-fill missing/pending chapters to live once with own identity; admins have full control)
     match /cbse_chapters/{chapterDocId} {
-      allow get: if isValidId(chapterDocId);
-      allow list: if true;
+      allow get: if isValidId(chapterDocId) && (resource == null || resource.data.status == 'live' || isAdmin());
+      allow list: if resource.data.status == 'live' || isAdmin();
       allow create: if isValidId(chapterDocId)
         && isVerified()
         && isValidCbseFactoryChapter(incoming())
         && incoming().chapterDocId == chapterDocId
         && incoming().updatedAt == request.time
-        && (isAdmin() || incoming().status == 'live');
+        && (
+          isAdmin() || (
+            incoming().status == 'live'
+            && (incoming().updatedBy == request.auth.token.email || incoming().updatedBy == request.auth.uid)
+          )
+        );
       allow update: if isValidId(chapterDocId)
         && isVerified()
         && isValidCbseFactoryChapter(incoming())
@@ -683,6 +718,7 @@ service cloud.firestore {
           isAdmin() || (
             existing().status == 'pending'
             && incoming().status == 'live'
+            && (incoming().updatedBy == request.auth.token.email || incoming().updatedBy == request.auth.uid)
             && incoming().syllabusId == existing().syllabusId
             && incoming().classLevel == existing().classLevel
             && incoming().stream == existing().stream

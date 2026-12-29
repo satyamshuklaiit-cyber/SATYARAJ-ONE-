@@ -2,15 +2,22 @@ import {
   collection,
   deleteDoc,
   doc,
+  documentId,
+  getCountFromServer,
   getDoc,
   getDocs,
+  increment,
   limit,
   orderBy,
   query,
   serverTimestamp,
   setDoc,
+  startAfter,
   updateDoc,
   where,
+  writeBatch,
+  type DocumentData,
+  type QueryDocumentSnapshot,
   Timestamp,
 } from 'firebase/firestore';
 import {
@@ -34,6 +41,12 @@ import {
   WeakTopicRecord,
   sanitizeId,
 } from '@/types/platform';
+
+export interface FirestorePageResult<T> {
+  items: T[];
+  lastDoc: QueryDocumentSnapshot<DocumentData> | null;
+  hasMore: boolean;
+}
 
 function toMillis(val: unknown): number {
   if (val instanceof Timestamp) return val.toMillis();
@@ -158,33 +171,60 @@ export async function updateUserProfile(
   }
 }
 
-export async function listAllStudentsForAdmin(): Promise<UserProfile[]> {
+function mapUserProfileDoc(d: DocumentData): UserProfile {
+  return {
+    uid: String(d.uid),
+    email: String(d.email),
+    displayName: String(d.displayName),
+    role: d.role === 'admin' ? 'admin' : 'student',
+    selectedClass: Number(d.selectedClass || 12),
+    stream: d.stream || 'none',
+    selectedSubjects: Array.isArray(d.selectedSubjects) ? d.selectedSubjects : [],
+    language: d.language || 'en',
+    dailyTargetMinutes: Number(d.dailyTargetMinutes || 90),
+    streakDays: Number(d.streakDays || 0),
+    totalStudyMinutes: Number(d.totalStudyMinutes || 0),
+    academicSession: String(d.academicSession || '2026-27'),
+    onboardingComplete: Boolean(d.onboardingComplete),
+    lastActiveDate: d.lastActiveDate ? String(d.lastActiveDate) : undefined,
+  };
+}
+
+export async function listStudentsPageForAdmin(
+  pageSize = 25,
+  cursor?: QueryDocumentSnapshot<DocumentData> | null,
+): Promise<FirestorePageResult<UserProfile>> {
   const path = 'users';
   try {
-    const q = query(collection(db, 'users'), limit(100));
+    const safeLimit = Math.max(1, Math.min(100, pageSize));
+    const q = cursor
+      ? query(
+          collection(db, 'users'),
+          orderBy(documentId()),
+          startAfter(cursor),
+          limit(safeLimit + 1),
+        )
+      : query(
+          collection(db, 'users'),
+          orderBy(documentId()),
+          limit(safeLimit + 1),
+        );
     const snap = await getDocs(q);
-    return snap.docs.map((docSnap) => {
-      const d = docSnap.data();
-      return {
-        uid: String(d.uid),
-        email: String(d.email),
-        displayName: String(d.displayName),
-        role: d.role === 'admin' ? 'admin' : 'student',
-        selectedClass: Number(d.selectedClass || 12),
-        stream: d.stream || 'none',
-        selectedSubjects: Array.isArray(d.selectedSubjects) ? d.selectedSubjects : [],
-        language: d.language || 'en',
-        dailyTargetMinutes: Number(d.dailyTargetMinutes || 90),
-        streakDays: Number(d.streakDays || 0),
-        totalStudyMinutes: Number(d.totalStudyMinutes || 0),
-        academicSession: String(d.academicSession || '2026-27'),
-        onboardingComplete: Boolean(d.onboardingComplete),
-        lastActiveDate: d.lastActiveDate ? String(d.lastActiveDate) : undefined,
-      };
-    });
+    const hasMore = snap.docs.length > safeLimit;
+    const docs = hasMore ? snap.docs.slice(0, safeLimit) : snap.docs;
+    return {
+      items: docs.map((docSnap) => mapUserProfileDoc(docSnap.data())),
+      lastDoc: docs.length > 0 ? docs[docs.length - 1] : null,
+      hasMore,
+    };
   } catch (error) {
     handleFirestoreError(error, OperationType.LIST, path);
   }
+}
+
+export async function listAllStudentsForAdmin(): Promise<UserProfile[]> {
+  const page = await listStudentsPageForAdmin(50);
+  return page.items;
 }
 
 export async function fetchUserProgress(uid: string): Promise<Record<string, TopicProgressRecord>> {
@@ -208,6 +248,7 @@ export async function fetchUserProgress(uid: string): Promise<Record<string, Top
         practiceAttempted: Boolean(data.practiceAttempted),
         completed: Boolean(data.completed),
         timeSpentMinutes: Number(data.timeSpentMinutes || 0),
+        updatedAtMs: toMillis(data.updatedAt),
       };
     });
     return map;
@@ -252,6 +293,90 @@ export async function upsertTopicProgress(
         updatedAt: serverTimestamp(),
       });
     }
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+/**
+ * Atomically commits topic progress, study-minute increment on the user profile,
+ * and an optional activity log entry in a single writeBatch with zero pre-write reads.
+ */
+export async function commitTopicProgressBatch(params: {
+  uid: string;
+  record: TopicProgressRecord;
+  isExistingProgress: boolean;
+  deltaStudyMinutes: number;
+  updateProfileMinutes: boolean;
+  activityEntry?: Omit<ActivityRecord, 'id' | 'ownerId' | 'createdAtMs'>;
+}): Promise<ActivityRecord | null> {
+  const { uid, record, isExistingProgress, deltaStudyMinutes, updateProfileMinutes, activityEntry } = params;
+  const topicKey = sanitizeId(record.topicId);
+  const path = `users/${uid}/progress/${topicKey}`;
+  try {
+    const batch = writeBatch(db);
+    const progRef = doc(db, 'users', uid, 'progress', topicKey);
+
+    if (!isExistingProgress) {
+      batch.set(progRef, {
+        ownerId: uid,
+        topicId: topicKey,
+        subjectId: record.subjectId.slice(0, 100),
+        chapterId: record.chapterId.slice(0, 120),
+        topicTitle: record.topicTitle.slice(0, 200),
+        classLevel: Math.max(1, Math.min(12, record.classLevel)),
+        detailedRead: Boolean(record.detailedRead),
+        revisionRead: Boolean(record.revisionRead),
+        mindMapExplored: Boolean(record.mindMapExplored),
+        practiceAttempted: Boolean(record.practiceAttempted),
+        completed: Boolean(record.completed),
+        timeSpentMinutes: Math.max(0, Math.min(100000, Math.round(record.timeSpentMinutes))),
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      batch.update(progRef, {
+        detailedRead: Boolean(record.detailedRead),
+        revisionRead: Boolean(record.revisionRead),
+        mindMapExplored: Boolean(record.mindMapExplored),
+        practiceAttempted: Boolean(record.practiceAttempted),
+        completed: Boolean(record.completed),
+        timeSpentMinutes: Math.max(0, Math.min(100000, Math.round(record.timeSpentMinutes))),
+        updatedAt: serverTimestamp(),
+      });
+    }
+
+    const safeDelta = Math.max(0, Math.min(600, Math.round(deltaStudyMinutes)));
+    if (updateProfileMinutes && safeDelta > 0) {
+      batch.update(doc(db, 'users', uid), {
+        totalStudyMinutes: increment(safeDelta),
+        updatedAt: serverTimestamp(),
+      });
+    }
+
+    let createdActivity: ActivityRecord | null = null;
+    if (activityEntry) {
+      const actId = sanitizeId(`act_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`);
+      batch.set(doc(db, 'users', uid, 'activity', actId), {
+        ownerId: uid,
+        kind: activityEntry.kind,
+        title: activityEntry.title.slice(0, 200),
+        subtitle: activityEntry.subtitle.slice(0, 240),
+        durationMinutes: Math.max(0, Math.min(600, Math.round(activityEntry.durationMinutes))),
+        createdAt: serverTimestamp(),
+      });
+      createdActivity = {
+        id: actId,
+        ownerId: uid,
+        kind: activityEntry.kind,
+        title: activityEntry.title.slice(0, 200),
+        subtitle: activityEntry.subtitle.slice(0, 240),
+        durationMinutes: Math.max(0, Math.min(600, Math.round(activityEntry.durationMinutes))),
+        createdAtMs: Date.now(),
+      };
+    }
+
+    await batch.commit();
+    return createdActivity;
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
   }
@@ -476,6 +601,60 @@ export async function upsertWeakTopic(uid: string, record: WeakTopicRecord): Pro
   }
 }
 
+/**
+ * Atomically writes the post-test activity entry and all weak-topic updates in one writeBatch.
+ */
+export async function commitTestSubmissionEffectsBatch(params: {
+  uid: string;
+  activityEntry: Omit<ActivityRecord, 'id' | 'ownerId' | 'createdAtMs'>;
+  weakTopics: WeakTopicRecord[];
+  existingWeakTopicIds: Set<string>;
+}): Promise<void> {
+  const { uid, activityEntry, weakTopics, existingWeakTopicIds } = params;
+  const path = `users/${uid}/weakTopics`;
+  try {
+    const batch = writeBatch(db);
+    const actId = sanitizeId(`act_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`);
+    batch.set(doc(db, 'users', uid, 'activity', actId), {
+      ownerId: uid,
+      kind: activityEntry.kind,
+      title: activityEntry.title.slice(0, 200),
+      subtitle: activityEntry.subtitle.slice(0, 240),
+      durationMinutes: Math.max(0, Math.min(600, Math.round(activityEntry.durationMinutes))),
+      createdAt: serverTimestamp(),
+    });
+
+    for (const record of weakTopics.slice(0, 50)) {
+      const id = sanitizeId(record.topicId);
+      const ref = doc(db, 'users', uid, 'weakTopics', id);
+      if (existingWeakTopicIds.has(id)) {
+        batch.update(ref, {
+          accuracy: Math.max(0, Math.min(100, Math.round(record.accuracy))),
+          attempts: Math.max(1, Math.round(record.attempts)),
+          wrongCount: Math.max(0, Math.round(record.wrongCount)),
+          updatedAt: serverTimestamp(),
+        });
+      } else {
+        batch.set(ref, {
+          ownerId: uid,
+          topicId: id,
+          subjectId: record.subjectId.slice(0, 100),
+          chapterTitle: record.chapterTitle.slice(0, 200),
+          topicTitle: record.topicTitle.slice(0, 200),
+          accuracy: Math.max(0, Math.min(100, Math.round(record.accuracy))),
+          attempts: Math.max(1, Math.round(record.attempts)),
+          wrongCount: Math.max(0, Math.round(record.wrongCount)),
+          updatedAt: serverTimestamp(),
+        });
+      }
+    }
+
+    await batch.commit();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
 export async function fetchUserActivity(uid: string): Promise<ActivityRecord[]> {
   const path = `users/${uid}/activity`;
   try {
@@ -582,65 +761,129 @@ export async function saveTopicContentAdmin(content: StoredTopicContent): Promis
   }
 }
 
-export async function listStoredTopicContents(): Promise<StoredTopicContent[]> {
+function mapStoredTopicContentDoc(d: DocumentData): StoredTopicContent {
+  return {
+    topicId: String(d.topicId),
+    subjectId: String(d.subjectId),
+    chapterId: String(d.chapterId),
+    classLevel: Number(d.classLevel),
+    language: d.language as StudyLanguage,
+    detailedMarkdown: String(d.detailedMarkdown || ''),
+    revisionMarkdown: String(d.revisionMarkdown || ''),
+    mindMapData: d.mindMapData as MindMapData | undefined,
+    detailedWordCount: Number(d.detailedWordCount || 0),
+    revisionWordCount: Number(d.revisionWordCount || 0),
+    mindMapWordCount: Number(d.mindMapWordCount || 0),
+    status: d.status as ContentStatus,
+    updatedBy: String(d.updatedBy || ''),
+    source: 'firestore',
+  };
+}
+
+export async function listStoredTopicContentsPage(
+  pageSize = 50,
+  cursor?: QueryDocumentSnapshot<DocumentData> | null,
+): Promise<FirestorePageResult<StoredTopicContent>> {
   const path = 'topicContents';
   try {
-    const q = query(
-      collection(db, 'topicContents'),
-      where('status', 'in', ['incomplete', 'draft', 'in_review', 'approved']),
-      limit(200),
-    );
+    const safeLimit = Math.max(1, Math.min(200, pageSize));
+    const q = cursor
+      ? query(
+          collection(db, 'topicContents'),
+          orderBy(documentId()),
+          startAfter(cursor),
+          limit(safeLimit + 1),
+        )
+      : query(
+          collection(db, 'topicContents'),
+          orderBy(documentId()),
+          limit(safeLimit + 1),
+        );
     const snap = await getDocs(q);
-    return snap.docs.map((docSnap) => {
-      const d = docSnap.data();
-      return {
-        topicId: String(d.topicId),
-        subjectId: String(d.subjectId),
-        chapterId: String(d.chapterId),
-        classLevel: Number(d.classLevel),
-        language: d.language as StudyLanguage,
-        detailedMarkdown: String(d.detailedMarkdown || ''),
-        revisionMarkdown: String(d.revisionMarkdown || ''),
-        mindMapData: d.mindMapData as MindMapData | undefined,
-        detailedWordCount: Number(d.detailedWordCount || 0),
-        revisionWordCount: Number(d.revisionWordCount || 0),
-        mindMapWordCount: Number(d.mindMapWordCount || 0),
-        status: d.status as ContentStatus,
-        updatedBy: String(d.updatedBy || ''),
-        source: 'firestore',
-      };
-    });
+    const hasMore = snap.docs.length > safeLimit;
+    const docs = hasMore ? snap.docs.slice(0, safeLimit) : snap.docs;
+    return {
+      items: docs.map((docSnap) => mapStoredTopicContentDoc(docSnap.data())),
+      lastDoc: docs.length > 0 ? docs[docs.length - 1] : null,
+      hasMore,
+    };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+  }
+}
+
+export async function listStoredTopicContents(): Promise<StoredTopicContent[]> {
+  const page = await listStoredTopicContentsPage(100);
+  return page.items;
+}
+
+function mapQuestionDoc(id: string, data: DocumentData): QuestionItem {
+  return {
+    id,
+    classLevel: Number(data.classLevel),
+    subjectId: String(data.subjectId),
+    chapterId: String(data.chapterId),
+    topicId: String(data.topicId),
+    difficulty: data.difficulty,
+    examTag: String(data.examTag || 'CBSE'),
+    prompt: String(data.prompt),
+    options: data.options as [string, string, string, string],
+    correctIndex: Number(data.correctIndex),
+    explanation: String(data.explanation),
+    language: data.language,
+    status: data.status,
+  };
+}
+
+export async function getVerifiedQuestionCount(): Promise<number> {
+  const path = 'questionBank';
+  try {
+    const snap = await getCountFromServer(
+      query(collection(db, 'questionBank'), where('status', '==', 'verified')),
+    );
+    return snap.data().count;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+  }
+}
+
+export async function listFirestoreQuestionsPage(
+  pageSize = 25,
+  cursor?: QueryDocumentSnapshot<DocumentData> | null,
+): Promise<FirestorePageResult<QuestionItem>> {
+  const path = 'questionBank';
+  try {
+    const safeLimit = Math.max(1, Math.min(150, pageSize));
+    const q = cursor
+      ? query(
+          collection(db, 'questionBank'),
+          where('status', '==', 'verified'),
+          orderBy(documentId()),
+          startAfter(cursor),
+          limit(safeLimit + 1),
+        )
+      : query(
+          collection(db, 'questionBank'),
+          where('status', '==', 'verified'),
+          orderBy(documentId()),
+          limit(safeLimit + 1),
+        );
+    const snap = await getDocs(q);
+    const hasMore = snap.docs.length > safeLimit;
+    const docs = hasMore ? snap.docs.slice(0, safeLimit) : snap.docs;
+    return {
+      items: docs.map((d) => mapQuestionDoc(d.id, d.data())),
+      lastDoc: docs.length > 0 ? docs[docs.length - 1] : null,
+      hasMore,
+    };
   } catch (error) {
     handleFirestoreError(error, OperationType.LIST, path);
   }
 }
 
 export async function listFirestoreQuestions(): Promise<QuestionItem[]> {
-  const path = 'questionBank';
-  try {
-    const q = query(collection(db, 'questionBank'), where('status', '==', 'verified'), limit(150));
-    const snap = await getDocs(q);
-    return snap.docs.map((d) => {
-      const data = d.data();
-      return {
-        id: d.id,
-        classLevel: Number(data.classLevel),
-        subjectId: String(data.subjectId),
-        chapterId: String(data.chapterId),
-        topicId: String(data.topicId),
-        difficulty: data.difficulty,
-        examTag: String(data.examTag || 'CBSE'),
-        prompt: String(data.prompt),
-        options: data.options as [string, string, string, string],
-        correctIndex: Number(data.correctIndex),
-        explanation: String(data.explanation),
-        language: data.language,
-        status: data.status,
-      };
-    });
-  } catch (error) {
-    handleFirestoreError(error, OperationType.LIST, path);
-  }
+  const page = await listFirestoreQuestionsPage(150);
+  return page.items;
 }
 
 export async function saveQuestionAdmin(

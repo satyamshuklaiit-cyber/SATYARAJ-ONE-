@@ -327,12 +327,29 @@ export async function fetchChapterContent(
   return null;
 }
 
-export async function listCachedChapterContentIds(): Promise<Set<string>> {
+const cachedIdCache = new Map<string, { ids: Set<string>; fetchedAt: number }>();
+const CACHED_IDS_TTL_MS = 60_000;
+
+export async function listCachedChapterContentIds(classLevel?: number): Promise<Set<string>> {
+  const cacheKey = typeof classLevel === 'number' ? `c_${classLevel}` : 'all';
+  const hit = cachedIdCache.get(cacheKey);
+  if (hit && Date.now() - hit.fetchedAt < CACHED_IDS_TTL_MS) {
+    return new Set(hit.ids);
+  }
+
   const ids = new Set<string>();
   try {
-    const q = query(collection(db, 'chapter_content'), limit(200));
+    const q =
+      typeof classLevel === 'number'
+        ? query(
+            collection(db, 'chapter_content'),
+            where('classLevel', '==', classLevel),
+            limit(100),
+          )
+        : query(collection(db, 'chapter_content'), limit(100));
     const snap = await getDocs(q);
     snap.docs.forEach((d) => ids.add(d.id));
+    cachedIdCache.set(cacheKey, { ids: new Set(ids), fetchedAt: Date.now() });
   } catch (err) {
     console.warn('Could not list cached chapter IDs:', err);
   }

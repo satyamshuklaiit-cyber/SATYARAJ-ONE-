@@ -85,7 +85,7 @@ export function CbseCmsPage({
     setLoadingSyllabus(true);
     Promise.all([
       fetchCbseSyllabusByClass(classLevel),
-      listCachedChapterContentIds(),
+      listCachedChapterContentIds(classLevel),
     ])
       .then(([subs, ids]) => {
         if (!active) return;

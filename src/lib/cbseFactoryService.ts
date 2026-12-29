@@ -1,6 +1,7 @@
 import {
   collection,
   doc,
+  getCountFromServer,
   getDoc,
   getDocs,
   limit,
@@ -357,31 +358,45 @@ export async function fetchLiveChapterSummaryByClass(
   try {
     const q = query(
       collection(db, 'cbse_chapters'),
+      where('status', '==', 'live'),
       where('classLevel', '==', classLevel),
       limit(200),
     );
     const snap = await getDocs(q);
     snap.docs.forEach((d) => {
       const data = d.data();
-      map.set(String(data.chapterDocId || d.id), data.status === 'live' ? 'live' : 'pending');
+      map.set(String(data.chapterDocId || d.id), 'live');
     });
   } catch (err) {
-    console.warn('Could not list cbse_chapters for class:', err);
+    console.warn('Could not list live cbse_chapters for class:', err);
   }
   return map;
 }
 
+/**
+ * Counts live chapters per class (1–12) using server-side aggregation so zero
+ * large chapter bodies are downloaded just to display class counts.
+ */
 export async function fetchAllLiveChapterCounts(): Promise<Record<number, number>> {
   const counts: Record<number, number> = {};
   try {
-    const q = query(collection(db, 'cbse_chapters'), where('status', '==', 'live'), limit(300));
-    const snap = await getDocs(q);
-    snap.docs.forEach((d) => {
-      const lvl = Number(d.data().classLevel || 0);
-      if (lvl >= 1 && lvl <= 12) {
-        counts[lvl] = (counts[lvl] || 0) + 1;
-      }
-    });
+    const results = await Promise.all(
+      Array.from({ length: 12 }, (_, idx) => {
+        const lvl = idx + 1;
+        return getCountFromServer(
+          query(
+            collection(db, 'cbse_chapters'),
+            where('status', '==', 'live'),
+            where('classLevel', '==', lvl),
+          ),
+        )
+          .then((snap) => ({ lvl, count: snap.data().count }))
+          .catch(() => ({ lvl, count: 0 }));
+      }),
+    );
+    for (const r of results) {
+      if (r.count > 0) counts[r.lvl] = r.count;
+    }
   } catch (err) {
     console.warn('Could not aggregate live cbse_chapters:', err);
   }
