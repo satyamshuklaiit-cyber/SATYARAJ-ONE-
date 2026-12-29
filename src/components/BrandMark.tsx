@@ -1,3 +1,5 @@
+const LOGO_SRC = '/assets/aistudio/Web_Header_Light_defc74a7.png';
+
 export function BrandMark({
   inverted = false,
   size = 'md',
@@ -5,23 +7,25 @@ export function BrandMark({
   inverted?: boolean;
   size?: 'sm' | 'md' | 'lg';
 }) {
-  const sizeClass =
+  const heightClass =
     size === 'lg'
-      ? 'text-2xl sm:text-3xl tracking-tight'
+      ? 'h-14 sm:h-16 md:h-[72px]'
       : size === 'sm'
-        ? 'text-base tracking-tight'
-        : 'text-lg sm:text-xl tracking-tight';
+        ? 'h-10 sm:h-11'
+        : 'h-11 sm:h-[52px]';
+
+  const plateClass = inverted
+    ? 'bg-white rounded-xl px-3 py-1.5 shadow-sm'
+    : 'dark:bg-white dark:rounded-xl dark:px-3 dark:py-1.5';
 
   return (
-    <span
-      className={`inline-flex items-baseline font-editorial font-semibold whitespace-nowrap shrink-0 select-none ${sizeClass}`}
-    >
-      <span className={inverted ? 'text-white' : 'text-[#0C1322] dark:text-slate-100'}>
-        SatyaRaj&nbsp;
-      </span>
-      <span className={inverted ? 'text-[#E0B44A]' : 'text-[#B88A24] dark:text-[#E0B44A]'}>
-        ONE
-      </span>
+    <span className={`inline-flex items-center shrink-0 select-none ${plateClass}`}>
+      <img
+        src={LOGO_SRC}
+        alt="SatyaRaj ONE — One Nation. One Lakshya. One Future."
+        className={`${heightClass} w-auto max-w-[230px] sm:max-w-[280px] object-contain block`}
+      />
     </span>
   );
 }
+

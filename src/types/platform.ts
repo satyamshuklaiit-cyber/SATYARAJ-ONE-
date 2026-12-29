@@ -217,7 +217,18 @@ export type RoutePath =
   | 'class'
   | 'subject'
   | 'topic'
+  | 'ncert'
+  | 'current-affairs'
+  | 'tracker'
+  | 'mega-mock'
+  | 'cbse-cms'
+  | 'cbse-hub'
+  | 'sample-papers'
+  | 'admin-cbse'
+  | 'cbse-factory'
   | 'exams'
+  | 'portal'
+  | 'library'
   | 'tests'
   | 'dashboard'
   | 'progress'
@@ -227,8 +238,16 @@ export type RoutePath =
   | 'about'
   | 'ajs-group'
   | 'contact'
+  | 'faq'
   | 'privacy'
-  | 'terms';
+  | 'terms'
+  | 'disclaimer'
+  | 'copyright'
+  | 'universal-chapter'
+  | 'mistake-bank';
+
+export type NcertExamTag = 'CBSE' | 'NEET' | 'JEE' | 'CUET' | 'UPSC';
+export type ExamPortalId = 'cbse' | 'upsc' | 'jee' | 'neet' | 'ssc' | 'cuet' | 'clat';
 
 export interface RouteState {
   page: RoutePath;
@@ -236,7 +255,13 @@ export interface RouteState {
   subjectId?: string;
   chapterId?: string;
   topicId?: string;
+  universalChapterId?: string;
   examId?: string;
+  portalId?: ExamPortalId;
+  portalTab?: string;
+  ncertExam?: NcertExamTag;
+  testPresetId?: string;
+  contactCategory?: string;
   topicTab?: 'detailed' | 'revision' | 'mindmap' | 'visual' | 'books' | 'practice';
 }
 

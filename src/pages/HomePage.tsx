@@ -1,353 +1,328 @@
-import { ArrowRight, BookOpen, CheckCircle2, Clock, Layers } from 'lucide-react';
-import { RouteState } from '@/types/platform';
-import { getSubjectsForClass } from '@/data/cbseSyllabus';
-import { SUPPORTED_EXAMS } from '@/data/examsData';
+import React, { useState } from 'react';
+import { ArrowRight, BookOpen, CheckCircle2, ClipboardList, Layers, Search, Sparkles, AlertTriangle } from 'lucide-react';
+import { ExamPortalId, RouteState } from '@/types/platform';
+import { useFocus } from '@/contexts/FocusContext';
 import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { PRELOADED_UNIVERSAL_CHAPTERS } from '@/data/universalChaptersData';
 
-const HERO_IMG = '/src/assets/images/hero_academic_campus_1798458814584.jpg';
-const SCIENCE_IMG = '/src/assets/images/stream_science_visual_1798458815768.jpg';
-const COMMERCE_IMG = '/src/assets/images/stream_commerce_visual_1798458814887.jpg';
-const HUMANITIES_IMG = '/src/assets/images/stream_humanities_visual_1798458816242.jpg';
-const TEST_DESK_IMG = '/src/assets/images/exam_focus_desk_1798458816359.jpg';
+const EXAM_CHOICES: Array<{ id: ExamPortalId; label: string; sub: string }> = [
+  { id: 'cbse', label: 'CBSE', sub: 'Class 1–12' },
+  { id: 'jee', label: 'JEE Main', sub: 'PCM' },
+  { id: 'neet', label: 'NEET UG', sub: 'PCB' },
+  { id: 'cuet', label: 'CUET UG', sub: 'Domains' },
+  { id: 'upsc', label: 'UPSC CSE', sub: 'Prelims & Mains' },
+  { id: 'ssc', label: 'SSC', sub: 'CGL / CHSL' },
+  { id: 'clat', label: 'CLAT UG', sub: 'Law' },
+];
 
 export function HomePage({
   navigate,
-  onOpenAuth,
+  onOpenSearch,
 }: {
   navigate: (next: RouteState) => void;
   onOpenAuth: () => void;
+  onOpenSearch: (query?: string) => void;
 }) {
-  const { firebaseUser, profile } = useAuth();
-  const class12Count = getSubjectsForClass(12).length;
+  const { activeClass, setActiveClass, lockExam, recentlyStudied } = useFocus();
+  const { profile } = useAuth();
+  const { lang, t } = useLanguage();
+  const [heroQuery, setHeroQuery] = useState('');
+
+  const preferredClass = profile?.selectedClass || activeClass || 12;
+
+  const handleHeroSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    onOpenSearch(heroQuery.trim());
+  };
+
+  const handlePickClass = (cls: number) => {
+    setActiveClass(cls);
+    navigate({ page: 'class', classLevel: cls });
+  };
+
+  const handlePickExam = (examId: ExamPortalId) => {
+    if (examId === 'cbse') {
+      setActiveClass(preferredClass);
+      navigate({ page: 'class', classLevel: preferredClass });
+    } else {
+      lockExam(examId);
+      navigate({ page: 'portal', portalId: examId });
+    }
+  };
 
   return (
-    <div className="space-y-20">
-      {/* Hero Split — balanced 2-column with single focal anchor */}
-      <section className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-8 lg:pt-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
-          <div className="lg:col-span-6 flex flex-col justify-center space-y-6">
-            <p className="text-xs font-medium text-slate-600 dark:text-slate-400">
-              AJS Group · CBSE Classes 1–12 &amp; Competitive Examinations
+    <div className="bg-[#FAFAF8] dark:bg-slate-950">
+      {/* First Screen: Immediately answers Where to go, What to study, How it helps */}
+      <section className="bg-white dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800">
+        <div className="max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20 space-y-10">
+          <div className="max-w-3xl mx-auto text-center space-y-5">
+            <p className="text-xs font-semibold tracking-[0.12em] text-[#B88A24] dark:text-[#E0B44A]">
+              One Nation. One Lakshya. One Future.
             </p>
-            <h1 className="font-editorial text-[clamp(2.25rem,4vw,3.6rem)] font-semibold leading-[1.08] tracking-tight text-[#0C1322] dark:text-white">
-              One complete learning platform for{' '}
-              <span className="text-[#B88A24] dark:text-[#E0B44A]">every</span> CBSE class.
+
+            <h1 className="font-editorial text-4xl sm:text-5xl lg:text-[3.4rem] font-semibold text-[#0C1322] dark:text-white leading-[1.12] tracking-tight">
+              Everything You Need to Learn, Practise and Excel.
             </h1>
-            <p className="text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-xl">
-              Study directly in your browser with full-depth syllabus notes, revision sheets, interactive mind maps, visual simulations, and timed mock examinations—synchronized with your SatyaRaj ONE mobile account.
+
+            <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl mx-auto">
+              Structured chapter notes, NCERT solutions, quick revision sheets, downloadable PDFs, and timed tests — organized cleanly for your exact class or exam.
             </p>
-            <div className="flex flex-wrap items-center gap-4 pt-2">
+
+            {/* Focused Search Bar */}
+            <form
+              onSubmit={handleHeroSearch}
+              className="flex flex-col sm:flex-row gap-2 max-w-xl mx-auto pt-2"
+            >
+              <div className="relative flex-1">
+                <Search className="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={heroQuery}
+                  onChange={(e) => setHeroQuery(e.target.value)}
+                  placeholder="Search your class, subject, chapter or topic..."
+                  className="w-full pl-11 pr-4 py-3.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm text-[#0C1322] dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#1B4D89]"
+                />
+              </div>
+              <button
+                type="submit"
+                className="px-5 py-3.5 rounded-lg bg-[#0C1322] dark:bg-[#E0B44A] text-white dark:text-[#0C1322] text-sm font-semibold hover:bg-[#1B4D89] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                Search
+              </button>
+            </form>
+
+            {/* 3 Clear Primary Actions */}
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
               <button
                 type="button"
-                onClick={() => navigate({ page: 'class', classLevel: profile?.selectedClass || 12 })}
-                className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold rounded-lg bg-[#0C1322] dark:bg-[#E0B44A] text-white dark:text-[#0C1322] hover:bg-[#1B4D89] dark:hover:bg-[#d1a236] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                onClick={() => handlePickClass(preferredClass)}
+                className="px-5 py-2.5 rounded-lg bg-[#D96B1C] text-white text-sm font-semibold hover:bg-[#BF5B14] transition-colors cursor-pointer"
               >
-                Explore Class {profile?.selectedClass || 12}
-                <ArrowRight className="w-4 h-4" />
+                Explore My Class
               </button>
               <button
                 type="button"
-                onClick={() => (firebaseUser ? navigate({ page: 'dashboard' }) : onOpenAuth())}
-                className="px-5 py-3 text-sm font-medium rounded-lg border border-slate-300 dark:border-slate-700 text-[#0C1322] dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                onClick={() => navigate({ page: 'library' })}
+                className="px-5 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 text-[#0C1322] dark:text-white text-sm font-semibold hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors cursor-pointer"
               >
-                {firebaseUser ? 'Open Student Dashboard' : 'Sign In to Sync'}
+                Study Notes
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate({ page: 'tests', classLevel: preferredClass })}
+                className="px-5 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 text-[#0C1322] dark:text-white text-sm font-semibold hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors cursor-pointer"
+              >
+                Practice Questions
               </button>
             </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              English · हिन्दी · Hinglish &nbsp;·&nbsp; Guest browsing enabled &nbsp;·&nbsp; www.satyarajone.in
-            </p>
           </div>
 
-          <div className="lg:col-span-6 relative min-h-[300px] lg:min-h-[440px] rounded-2xl overflow-hidden bg-slate-200 dark:bg-slate-800">
-            <img
-              src={HERO_IMG}
-              alt="Sunlit architectural academic library atrium representing SatyaRaj ONE learning environment"
-              referrerPolicy="no-referrer"
-              className="w-full h-full object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0C1322]/80 via-[#0C1322]/15 to-transparent" />
-            <div className="absolute bottom-6 left-6 right-6 text-white">
-              <p className="text-xs text-[#E0B44A] font-medium">
-                Synchronized Academic Workspace
-              </p>
-              <p className="font-editorial text-xl sm:text-2xl font-semibold mt-1">
-                From Class 1 foundations to Class 12 Boards, JEE, NEET &amp; CUET.
-              </p>
+          {/* Above-the-fold Class 1–12 Selection + Exam Selector Together */}
+          <div className="pt-8 border-t border-slate-200 dark:border-slate-800 space-y-6">
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h2 className="font-sans text-sm font-semibold text-[#0C1322] dark:text-white">
+                  Select Your Class (CBSE 1–12)
+                </h2>
+                <span className="text-xs text-slate-500 dark:text-slate-400">
+                  Opens a focused classroom with only your subjects
+                </span>
+              </div>
+              <div className="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-12 gap-2">
+                {Array.from({ length: 12 }, (_, idx) => idx + 1).map((lvl) => (
+                  <button
+                    key={lvl}
+                    type="button"
+                    onClick={() => handlePickClass(lvl)}
+                    className={`py-3 px-2 rounded-lg border text-center transition-colors cursor-pointer tabular-nums ${
+                      lvl === preferredClass
+                        ? 'border-[#1B4D89] dark:border-[#E0B44A] bg-[#1B4D89]/8 dark:bg-[#E0B44A]/15 text-[#0C1322] dark:text-white font-semibold'
+                        : 'border-slate-200 dark:border-slate-800 bg-[#FAFAF8] dark:bg-slate-900 text-[#0C1322] dark:text-slate-200 hover:border-[#1B4D89]'
+                    }`}
+                  >
+                    <span className="block text-[11px] text-slate-500 dark:text-slate-400">Class</span>
+                    <span className="font-mono text-base font-semibold">{lvl}</span>
+                  </button>
+                ))}
+              </div>
             </div>
+
+            <div className="space-y-3 pt-2">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h2 className="font-sans text-sm font-semibold text-[#0C1322] dark:text-white">
+                  Or Focus on an Examination
+                </h2>
+                <span className="text-xs text-slate-500 dark:text-slate-400">
+                  Navigation adapts exclusively to your chosen exam
+                </span>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {EXAM_CHOICES.map((exam) => (
+                  <button
+                    key={exam.id}
+                    type="button"
+                    onClick={() => handlePickExam(exam.id)}
+                    className="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs sm:text-sm font-medium text-[#0C1322] dark:text-slate-100 hover:border-[#1B4D89] dark:hover:border-[#E0B44A] transition-colors cursor-pointer inline-flex items-baseline gap-2"
+                  >
+                    <span className="font-semibold">{exam.label}</span>
+                    <span className="text-[11px] text-slate-500 dark:text-slate-400">{exam.sub}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Quiet Continue-Where-You-Left-Off Link for Returning Students */}
+            {recentlyStudied.length > 0 && (
+              <div className="pt-4 border-t border-slate-100 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-3 text-xs">
+                <p className="text-slate-600 dark:text-slate-400">
+                  Continue where you left off:{' '}
+                  <strong className="text-[#0C1322] dark:text-white">
+                    {recentlyStudied[0].title}
+                  </strong>{' '}
+                  · Class {recentlyStudied[0].classLevel} {recentlyStudied[0].subjectName}
+                </p>
+                <button
+                  type="button"
+                  onClick={() =>
+                    navigate({
+                      page: 'topic',
+                      classLevel: recentlyStudied[0].classLevel,
+                      subjectId: recentlyStudied[0].subjectId,
+                      chapterId: recentlyStudied[0].chapterId,
+                      topicId: recentlyStudied[0].topicId,
+                      topicTab:
+                        recentlyStudied[0].lastMode === 'revision'
+                          ? 'revision'
+                          : recentlyStudied[0].lastMode === 'practice'
+                            ? 'practice'
+                            : 'detailed',
+                    })
+                  }
+                  className="inline-flex items-center gap-1 font-semibold text-[#1B4D89] dark:text-[#E0B44A] hover:underline cursor-pointer"
+                >
+                  Resume Chapter
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            )}
           </div>
         </div>
+      </section>
 
-        {/* 4-column summary strip directly below hero split */}
-        <div className="mt-10 pt-8 border-t border-slate-200 dark:border-slate-800 grid grid-cols-2 lg:grid-cols-4 gap-6 tabular-nums">
-          {[
-            ['Classes Covered', '1 to 12', 'Complete CBSE academic stages'],
-            ['Class 12 Subjects', `${class12Count} Subjects`, 'Core, electives & skill tracks'],
-            ['Topic Depth Standard', '1,000+ Words', 'Detailed, revision & mind map'],
-            ['Timed Assessments', '5 – 120 Min', 'Auto-save & instant report card'],
-          ].map(([label, value, desc]) => (
-            <div key={label}>
-              <p className="text-xs text-slate-500 dark:text-slate-400">{label}</p>
-              <p className="font-editorial text-2xl font-semibold text-[#0C1322] dark:text-white mt-1">
-                {value}
-              </p>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{desc}</p>
-            </div>
+      {/* Pre-Loaded 7-Tab Bilingual Chapters Showcase */}
+      <section className="max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-2 space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#4F46E5] dark:text-indigo-300">
+              <Sparkles className="w-3.5 h-3.5 text-[#F59E0B]" />
+              {t('Interactive 7-Tab Bilingual Chapters', 'इंटरैक्टिव 7-टैब द्विभाषी अध्याय')}
+            </p>
+            <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight mt-1">
+              {t('Open a Complete Study Workspace Instantly', 'तुरंत संपूर्ण अध्ययन अध्याय खोलें')}
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={() => navigate({ page: 'mistake-bank' })}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-300 text-xs font-bold hover:bg-rose-100 dark:hover:bg-rose-950/70 transition-colors shrink-0 cursor-pointer"
+          >
+            <AlertTriangle className="w-3.5 h-3.5" />
+            {t('Open Mistake Bank', 'मिस्टेक बैंक खोलें')}
+          </button>
+        </div>
+
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {PRELOADED_UNIVERSAL_CHAPTERS.map((ch) => (
+            <button
+              key={ch.id}
+              type="button"
+              onClick={() => navigate({ page: 'universal-chapter', universalChapterId: ch.id })}
+              className="glass-card p-5 text-left hover:-translate-y-1 transition-all duration-200 hover:border-[#4F46E5]/50 cursor-pointer flex flex-col justify-between gap-4"
+            >
+              <div className="space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="px-2.5 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/70 text-[#4F46E5] dark:text-indigo-300 text-[10px] font-bold uppercase tracking-wider">
+                    {ch.exam}
+                  </span>
+                  <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                    {ch.markingScheme.label}
+                  </span>
+                </div>
+                <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                  {ch.stageOrClass} · {lang === 'hi' ? ch.subjectHi : ch.subject}
+                </p>
+                <h3 className={`text-base font-bold text-slate-900 dark:text-white leading-snug ${lang === 'hi' ? 'font-hindi' : ''}`}>
+                  {lang === 'hi' ? ch.chapterTitle.hi : ch.chapterTitle.en}
+                </h3>
+              </div>
+              <div className="flex items-center justify-between text-[11px] font-bold text-[#4F46E5] dark:text-indigo-300 pt-2 border-t border-slate-200/60 dark:border-slate-700/60">
+                <span>{t('7 Tabs · 15 MCQs', '7 टैब · 15 प्रश्न')}</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </div>
+            </button>
           ))}
         </div>
       </section>
 
-      {/* CBSE Classes 1–12 Directory */}
-      <section className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-          <div>
-            <h2 className="font-editorial text-3xl font-semibold text-[#0C1322] dark:text-white">
-              Choose your CBSE class
-            </h2>
-            <p className="text-sm text-slate-600 dark:text-slate-400 mt-1.5">
-              Every class opens its own dashboard with subject lists, chapters, notes, books, and practice assessments.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => navigate({ page: 'cbse' })}
-            className="text-sm font-medium text-[#1B4D89] dark:text-[#E0B44A] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            View complete CBSE catalog
-          </button>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
-          {Array.from({ length: 12 }, (_, idx) => idx + 1).map((level) => {
-            const count = getSubjectsForClass(level).length;
-            const highlight = level === 10 || level === 12;
-            return (
-              <button
-                key={level}
-                type="button"
-                onClick={() => navigate({ page: 'class', classLevel: level })}
-                className={`text-left p-5 rounded-xl border transition-colors cursor-pointer ${
-                  highlight
-                    ? 'bg-[#0C1322] dark:bg-slate-800 border-[#0C1322] dark:border-[#E0B44A]/50 text-white hover:bg-[#1B4D89]'
-                    : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-[#0C1322] dark:text-slate-100 hover:border-[#1B4D89]'
-                }`}
-              >
-                <p className={`text-xs ${highlight ? 'text-[#E0B44A]' : 'text-slate-500 dark:text-slate-400'}`}>
-                  {level >= 11 ? 'Senior Secondary' : level >= 9 ? 'Board Stage' : level >= 6 ? 'Middle' : 'Primary'}
-                </p>
-                <p className="font-editorial text-xl font-semibold mt-1 tabular-nums">
-                  Class {level}
-                </p>
-                <p className={`text-xs mt-2 tabular-nums ${highlight ? 'text-slate-300' : 'text-slate-500 dark:text-slate-400'}`}>
-                  {count} subjects
-                </p>
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* Class 11–12 Flexible Streams */}
-      <section className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="mb-8">
-          <h2 className="font-editorial text-3xl font-semibold text-[#0C1322] dark:text-white">
-            Senior Secondary streams &amp; electives
+      {/* How It Helps You Score Better: 3 Learning Modes */}
+      <section className="max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-8">
+        <div className="max-w-2xl space-y-1.5">
+          <h2 className="font-editorial text-2xl sm:text-3xl font-semibold text-[#0C1322] dark:text-white">
+            Three Clear Modes Inside Every Chapter
           </h2>
-          <p className="text-sm text-slate-600 dark:text-slate-400 mt-1.5 max-w-2xl">
-            Combine core subjects with Applied Mathematics (241), Physical Education (048), Computer Science (083), Informatics Practices (065), Legal Studies, Psychology, Sociology, Entrepreneurship, Fine Arts, Home Science, or Music.
+          <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            No hopping across five separate pages. Every chapter brings explanations, revision tools, PDFs, and testing together in one digital textbook workspace.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pt-6 border-t border-slate-200 dark:border-slate-800">
+          <div className="space-y-2.5">
+            <div className="flex items-center gap-2 text-sm font-semibold text-[#1B4D89] dark:text-[#E0B44A]">
+              <BookOpen className="w-4 h-4" />
+              <span>1. Learn Mode</span>
+            </div>
+            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              Detailed textbook explanations, step-by-step derivations, NCERT answers, and interactive labelled diagrams for true understanding.
+            </p>
+          </div>
+          <div className="space-y-2.5">
+            <div className="flex items-center gap-2 text-sm font-semibold text-[#1B4D89] dark:text-[#E0B44A]">
+              <Layers className="w-4 h-4" />
+              <span>2. Revision Mode</span>
+            </div>
+            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              Concise short notes, master formula sheets, definitions, exam traps, and mind maps built for calm review before examinations.
+            </p>
+          </div>
+          <div className="space-y-2.5">
+            <div className="flex items-center gap-2 text-sm font-semibold text-[#1B4D89] dark:text-[#E0B44A]">
+              <ClipboardList className="w-4 h-4" />
+              <span>3. Practice Mode</span>
+            </div>
+            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              Chapter-wise MCQs, assertion–reason &amp; board questions, plus timed 10, 20, or 50-question tests that pinpoint your weak topics.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Honest Academic Standards Strip */}
+      <section className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50">
+        <div className="max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-xs">
           {[
-            {
-              title: 'Science (PCM / PCB)',
-              meta: 'Physics · Chemistry · Mathematics · Biology · CS',
-              desc: 'Concept derivations, Gaussian visualizers, NCERT exemplars, and JEE/NEET aligned MCQs.',
-              img: SCIENCE_IMG,
-              alt: 'Precision optical prism, compass, and molecular model for Science stream',
-              action: () => navigate({ page: 'subject', classLevel: 12, subjectId: 'c12-phy' }),
-            },
-            {
-              title: 'Commerce & Finance',
-              meta: 'Accountancy · Business Studies · Economics · Applied Math',
-              desc: 'Partnership deeds, financial mathematics, modulo arithmetic, and CUET/CA Foundation tracks.',
-              img: COMMERCE_IMG,
-              alt: 'Bound academic volumes and brass ruler representing Commerce and Economics',
-              action: () => navigate({ page: 'subject', classLevel: 12, subjectId: 'c12-app-math' }),
-            },
-            {
-              title: 'Humanities & Law',
-              meta: 'Political Science · History · Legal Studies · Psychology',
-              desc: 'Historical timelines, constitutional analysis, sociological frameworks, and CLAT readiness.',
-              img: HUMANITIES_IMG,
-              alt: 'Brass desk globe and archival jurisprudence book for Humanities stream',
-              action: () => navigate({ page: 'subject', classLevel: 12, subjectId: 'c12-polsci' }),
-            },
-          ].map((card) => (
-            <button
-              key={card.title}
-              type="button"
-              onClick={card.action}
-              className="group text-left bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden hover:border-[#1B4D89] transition-colors cursor-pointer flex flex-col"
-            >
-              <div className="aspect-[4/3] w-full overflow-hidden bg-slate-200 dark:bg-slate-800">
-                <img
-                  src={card.img}
-                  alt={card.alt}
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
-                />
+            { title: 'Syllabus Referenced', desc: 'Every subject and unit maps to official CBSE & NCERT 2026–27 structure.' },
+            { title: 'Honest Status Labels', desc: 'Complete chapters are clearly marked; upcoming chapters never show dead links.' },
+            { title: 'Clean Chapter PDFs', desc: 'Download formatted textbook sheets generated directly from real chapter notes.' },
+            { title: 'Distraction-Free Reading', desc: 'Zero promotional pop-ups, zero fake testimonials, and zero AI chat clutter.' },
+          ].map((item) => (
+            <div key={item.title} className="space-y-1.5">
+              <div className="flex items-center gap-1.5 font-semibold text-[#0C1322] dark:text-white">
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#1B4D89] dark:text-[#E0B44A] shrink-0" />
+                <span>{item.title}</span>
               </div>
-              <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
-                <div>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">{card.meta}</p>
-                  <h3 className="font-editorial text-xl font-semibold text-[#0C1322] dark:text-white mt-1.5">
-                    {card.title}
-                  </h3>
-                  <p className="text-sm text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
-                    {card.desc}
-                  </p>
-                </div>
-                <span className="inline-flex items-center gap-1.5 text-sm font-medium text-[#1B4D89] dark:text-[#E0B44A]">
-                  Open flagship topic
-                  <ArrowRight className="w-4 h-4" />
-                </span>
-              </div>
-            </button>
-          ))}
-        </div>
-      </section>
-
-      {/* Flagship Instant Reading Links */}
-      <section className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="border-y border-slate-200 dark:border-slate-800 py-10 grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div className="space-y-2">
-            <BookOpen className="w-5 h-5 text-[#B88A24] dark:text-[#E0B44A]" />
-            <h3 className="font-editorial text-lg font-semibold text-[#0C1322] dark:text-white">
-              Verified 1,000+ word topic depth
-            </h3>
-            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-              Every approved topic delivers 1,000+ word Detailed Study Notes, 1,000+ word Revision Notes, and a complete 1,000+ word interactive Mind Map—with unfinished topics transparently flagged.
-            </p>
-            <button
-              type="button"
-              onClick={() => navigate({ page: 'topic', classLevel: 12, subjectId: 'c12-phy', chapterId: 'c12-phy-ch1', topicId: 'c12-phy-coulomb-gauss' })}
-              className="text-sm font-medium text-[#1B4D89] dark:text-[#E0B44A] hover:underline pt-1 cursor-pointer"
-            >
-              Read Class 12 Physics Chapter 1 →
-            </button>
-          </div>
-          <div className="space-y-2">
-            <Layers className="w-5 h-5 text-[#B88A24] dark:text-[#E0B44A]" />
-            <h3 className="font-editorial text-lg font-semibold text-[#0C1322] dark:text-white">
-              Electives treated as first-class
-            </h3>
-            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-              Complete learning workspaces for Applied Mathematics (241) and Physical Education (048), complete with live modulo clocks and knock-out fixture calculators.
-            </p>
-            <button
-              type="button"
-              onClick={() => navigate({ page: 'topic', classLevel: 12, subjectId: 'c12-pe', chapterId: 'c12-pe-ch1', topicId: 'c12-pe-tournaments' })}
-              className="text-sm font-medium text-[#1B4D89] dark:text-[#E0B44A] hover:underline pt-1 cursor-pointer"
-            >
-              Open PE Fixture Workspace →
-            </button>
-          </div>
-          <div className="space-y-2">
-            <CheckCircle2 className="w-5 h-5 text-[#B88A24] dark:text-[#E0B44A]" />
-            <h3 className="font-editorial text-lg font-semibold text-[#0C1322] dark:text-white">
-              Built for web &amp; mobile sync
-            </h3>
-            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-              Bookmarks, streaks, completed topics, weak-topic analytics, and submitted test report cards persist securely in Firestore under your single student account.
-            </p>
-            <button
-              type="button"
-              onClick={() => navigate({ page: 'dashboard' })}
-              className="text-sm font-medium text-[#1B4D89] dark:text-[#E0B44A] hover:underline pt-1 cursor-pointer"
-            >
-              View Student Dashboard →
-            </button>
-          </div>
-        </div>
-      </section>
-
-      {/* Browser Test Centre Spotlight */}
-      <section className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-[#0C1322] text-white rounded-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch">
-          <div className="lg:col-span-7 p-8 sm:p-12 flex flex-col justify-center space-y-6">
-            <div className="flex items-center gap-2 text-xs text-[#E0B44A]">
-              <Clock className="w-4 h-4" />
-              <span>Browser Examination Centre</span>
+              <p className="text-slate-600 dark:text-slate-400 leading-relaxed">{item.desc}</p>
             </div>
-            <h2 className="font-editorial text-3xl sm:text-4xl font-semibold leading-tight">
-              Practice under real clock pressure from 5 to 120 minutes.
-            </h2>
-            <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-xl">
-              Launch topic-wise, chapter, subject, full syllabus, daily challenge, verified PYQ, and weak-topic assessments with live question palettes, mark-for-review controls, automatic save-and-recover, and instant printable report cards.
-            </p>
-            <div className="flex flex-wrap gap-2.5 pt-1 tabular-nums">
-              {[5, 10, 30, 60, 120].map((min) => (
-                <button
-                  key={min}
-                  type="button"
-                  onClick={() => navigate({ page: 'tests' })}
-                  className="px-4 py-2 rounded-lg border border-white/20 text-sm font-medium text-white hover:bg-white hover:text-[#0C1322] transition-colors cursor-pointer"
-                >
-                  {min} min
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="lg:col-span-5 min-h-[260px]">
-            <img
-              src={TEST_DESK_IMG}
-              alt="Clean modern desk prepared for focused timed online examination"
-              referrerPolicy="no-referrer"
-              className="w-full h-full object-cover"
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* Supported Competitive Exams */}
-      <section className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-          <div>
-            <h2 className="font-editorial text-3xl font-semibold text-[#0C1322] dark:text-white">
-              Competitive examination tracks
-            </h2>
-            <p className="text-sm text-slate-600 dark:text-slate-400 mt-1.5">
-              Mapped directly onto your CBSE Class 11–12 chapters so board prep and entrance prep reinforce each other.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => navigate({ page: 'exams' })}
-            className="text-sm font-medium text-[#1B4D89] dark:text-[#E0B44A] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            Open Exam Hub
-          </button>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {SUPPORTED_EXAMS.slice(0, 4).map((exam) => (
-            <button
-              key={exam.id}
-              type="button"
-              onClick={() => navigate({ page: 'exams', examId: exam.id })}
-              className="text-left p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl hover:border-[#1B4D89] transition-colors cursor-pointer"
-            >
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                {exam.category} · {exam.mode}
-              </p>
-              <h3 className="font-editorial text-lg font-semibold text-[#0C1322] dark:text-white mt-1.5">
-                {exam.name}
-              </h3>
-              <p className="text-xs text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
-                {exam.alignedClasses}
-              </p>
-            </button>
           ))}
         </div>
       </section>

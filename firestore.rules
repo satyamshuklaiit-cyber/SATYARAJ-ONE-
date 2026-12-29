@@ -288,6 +288,78 @@ service cloud.firestore {
         && data.createdAt is timestamp;
     }
 
+    function isValidCbseSyllabus(data) {
+      return data.keys().hasAll([
+          'syllabusId', 'classLevel', 'stream', 'subjectCode', 'subjectName',
+          'chapters', 'updatedBy', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'syllabusId', 'classLevel', 'stream', 'subjectCode', 'subjectName',
+          'subjectNameHi', 'chapters', 'updatedBy', 'updatedAt'
+        ])
+        && isValidId(data.syllabusId)
+        && data.classLevel is int && data.classLevel >= 1 && data.classLevel <= 12
+        && data.stream in ['none', 'science', 'commerce', 'humanities']
+        && data.subjectCode is string && data.subjectCode.size() <= 24
+        && data.subjectName is string && data.subjectName.size() >= 2 && data.subjectName.size() <= 120
+        && (!('subjectNameHi' in data) || (data.subjectNameHi is string && data.subjectNameHi.size() <= 160))
+        && data.chapters is list && data.chapters.size() >= 1 && data.chapters.size() <= 40
+        && data.chapters[0] is map
+        && data.updatedBy is string && data.updatedBy.size() <= 160
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidChapterContent(data) {
+      return data.keys().hasAll([
+          'docId', 'classLevel', 'stream', 'subjectName', 'chapterTitle',
+          'language', 'payloadJson', 'topicsCount', 'questionsCount',
+          'createdBy', 'source', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'docId', 'classLevel', 'stream', 'subjectName', 'chapterTitle',
+          'language', 'payloadJson', 'topicsCount', 'questionsCount',
+          'createdBy', 'source', 'updatedAt'
+        ])
+        && isValidId(data.docId)
+        && data.classLevel is int && data.classLevel >= 1 && data.classLevel <= 12
+        && data.stream in ['none', 'science', 'commerce', 'humanities']
+        && data.subjectName is string && data.subjectName.size() >= 2 && data.subjectName.size() <= 120
+        && data.chapterTitle is string && data.chapterTitle.size() >= 2 && data.chapterTitle.size() <= 200
+        && data.language in ['en', 'hi']
+        && data.payloadJson is string && data.payloadJson.size() >= 20 && data.payloadJson.size() <= 350000
+        && data.topicsCount is int && data.topicsCount >= 0 && data.topicsCount <= 100
+        && data.questionsCount is int && data.questionsCount >= 0 && data.questionsCount <= 100
+        && data.createdBy is string && isValidId(data.createdBy)
+        && data.source in ['gemini', 'admin']
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCbseFactoryChapter(data) {
+      return data.keys().hasAll([
+          'chapterDocId', 'syllabusId', 'classLevel', 'stream', 'subjectName',
+          'chapterNumber', 'chapterTitle', 'status', 'contentJson',
+          'topicsCount', 'questionsCount', 'updatedBy', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'chapterDocId', 'syllabusId', 'classLevel', 'stream', 'subjectName',
+          'chapterNumber', 'chapterTitle', 'status', 'contentJson',
+          'topicsCount', 'questionsCount', 'updatedBy', 'updatedAt'
+        ])
+        && isValidId(data.chapterDocId)
+        && isValidId(data.syllabusId)
+        && data.classLevel is int && data.classLevel >= 1 && data.classLevel <= 12
+        && data.stream in ['none', 'science', 'commerce', 'humanities']
+        && data.subjectName is string && data.subjectName.size() >= 2 && data.subjectName.size() <= 120
+        && data.chapterNumber is int && data.chapterNumber >= 1 && data.chapterNumber <= 80
+        && data.chapterTitle is string && data.chapterTitle.size() >= 2 && data.chapterTitle.size() <= 200
+        && data.status in ['pending', 'live']
+        && data.contentJson is string && data.contentJson.size() >= 20 && data.contentJson.size() <= 450000
+        && data.topicsCount is int && data.topicsCount >= 0 && data.topicsCount <= 120
+        && data.questionsCount is int && data.questionsCount >= 0 && data.questionsCount <= 120
+        && data.updatedBy is string && data.updatedBy.size() <= 160
+        && data.updatedAt is timestamp;
+    }
+
     // 1. Admin RBAC Allowlist
     match /admins/{uid} {
       allow get: if isValidId(uid) && (isOwner(uid) || isAdmin());
@@ -491,6 +563,67 @@ service cloud.firestore {
         && incoming().createdAt == existing().createdAt
         && incoming().diff(existing()).affectedKeys().hasOnly(['status']);
       allow delete: if isValidId(ticketId) && isAdmin();
+    }
+
+    // 7. CBSE Syllabus Catalog (bulk-uploaded by Admin, readable by all students & guests)
+    match /cbse_syllabus/{syllabusId} {
+      allow get: if isValidId(syllabusId);
+      allow list: if true;
+      allow create, update: if isValidId(syllabusId) && isAdmin()
+        && isValidCbseSyllabus(incoming())
+        && incoming().syllabusId == syllabusId
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(syllabusId) && isAdmin();
+    }
+
+    // 8. Auto-Generated & Cached NCERT Chapter Content
+    // Verified users may create a brand-new missing cache doc; only admins can overwrite or delete.
+    match /chapter_content/{docId} {
+      allow get: if isValidId(docId);
+      allow list: if true;
+      allow create: if isValidId(docId) && isVerified()
+        && isValidChapterContent(incoming())
+        && incoming().docId == docId
+        && incoming().createdBy == request.auth.uid
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(docId) && isAdmin()
+        && isValidChapterContent(incoming())
+        && incoming().docId == docId
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(docId) && isAdmin();
+    }
+
+    // 9. CBSE Content Factory Bilingual Chapters (public read; verified students may auto-fill missing/pending chapters to live once; admins have full control)
+    match /cbse_chapters/{chapterDocId} {
+      allow get: if isValidId(chapterDocId);
+      allow list: if true;
+      allow create: if isValidId(chapterDocId)
+        && isVerified()
+        && isValidCbseFactoryChapter(incoming())
+        && incoming().chapterDocId == chapterDocId
+        && incoming().updatedAt == request.time
+        && (isAdmin() || incoming().status == 'live');
+      allow update: if isValidId(chapterDocId)
+        && isVerified()
+        && isValidCbseFactoryChapter(incoming())
+        && incoming().chapterDocId == chapterDocId
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() || (
+            existing().status == 'pending'
+            && incoming().status == 'live'
+            && incoming().syllabusId == existing().syllabusId
+            && incoming().classLevel == existing().classLevel
+            && incoming().stream == existing().stream
+            && incoming().subjectName == existing().subjectName
+            && incoming().chapterNumber == existing().chapterNumber
+            && incoming().chapterTitle == existing().chapterTitle
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'contentJson', 'topicsCount', 'questionsCount', 'updatedBy', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isValidId(chapterDocId) && isAdmin();
     }
   }
 }

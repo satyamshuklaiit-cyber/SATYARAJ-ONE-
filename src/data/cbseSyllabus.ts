@@ -197,9 +197,39 @@ const CLASS_12_SUBJECTS: SubjectDefinition[] = [
         ],
       },
       {
+        id: 'c12-phy-ch4', title: 'Moving Charges and Magnetism', weightageMarks: 6,
+        topics: [
+          { id: 'c12-phy-biot-savart', title: 'Biot–Savart Law, Ampere’s Circuital Law & Solenoid', summary: 'Magnetic field due to current loops, straight wires, torque on current loops, and moving coil galvanometer conversion.', keyTerms: ['Biot-Savart Law', 'Ampere Law', 'Lorentz Force', 'Galvanometer'] },
+        ],
+      },
+      {
+        id: 'c12-phy-ch6', title: 'Electromagnetic Induction', weightageMarks: 5,
+        topics: [
+          { id: 'c12-phy-faraday-lenz', title: 'Faraday’s Laws, Lenz’s Law & Self/Mutual Induction', summary: 'Magnetic flux variation, motional EMF, eddy currents, and AC generator principle.', keyTerms: ['Magnetic Flux', 'Lenz Law', 'Motional EMF', 'Self Inductance'] },
+        ],
+      },
+      {
+        id: 'c12-phy-ch7', title: 'Alternating Current', weightageMarks: 5,
+        topics: [
+          { id: 'c12-phy-lcr', title: 'Series LCR Circuit, Resonance, Power Factor & Transformers', summary: 'RMS vs peak values, capacitive/inductive reactance, phasor diagrams, quality factor, and step-up/step-down transformers.', keyTerms: ['Impedance', 'Resonance', 'Power Factor', 'Transformer'] },
+        ],
+      },
+      {
         id: 'c12-phy-ch9', title: 'Ray Optics and Optical Instruments', weightageMarks: 9,
         topics: [
           { id: 'c12-phy-lens-maker', title: 'Refraction, Total Internal Reflection & Lens Maker’s Formula', summary: 'Spherical surface refraction, prism deviation, compound microscope, and astronomical telescope magnifying power.', keyTerms: ['TIR', 'Lens Maker Formula', 'Prism Deviation', 'Magnification'] },
+        ],
+      },
+      {
+        id: 'c12-phy-ch11', title: 'Dual Nature of Radiation and Matter', weightageMarks: 4,
+        topics: [
+          { id: 'c12-phy-photoelectric', title: 'Photoelectric Effect, Einstein’s Equation & de Broglie Waves', summary: 'Work function, threshold frequency, stopping potential graphs, and matter-wave wavelength calculations.', keyTerms: ['Work Function', 'Stopping Potential', 'de Broglie Wavelength'] },
+        ],
+      },
+      {
+        id: 'c12-phy-ch12', title: 'Atoms and Nuclei', weightageMarks: 6,
+        topics: [
+          { id: 'c12-phy-bohr-nuclei', title: 'Bohr’s Model, Hydrogen Spectra, Binding Energy & Fission', summary: 'Energy level transitions, Lyman–Balmer–Paschen series, mass defect, nuclear density, and fusion energy.', keyTerms: ['Bohr Radius', 'Mass Defect', 'Binding Energy', 'Nuclear Fission'] },
         ],
       },
       {
@@ -250,6 +280,24 @@ const CLASS_12_SUBJECTS: SubjectDefinition[] = [
           { id: 'c12-chem-cft', title: 'Werner’s Theory, IUPAC Naming, VBT & Crystal Field Theory', summary: 'Ligands, denticity, isomerism, hybridization geometry, magnetic moment, and octahedral crystal field splitting.', keyTerms: ['Ligand', 'Chelation', 'Octahedral Splitting', 'Spectrochemical Series'] },
         ],
       },
+      {
+        id: 'c12-chem-ch6', title: 'Haloalkanes and Haloarenes', weightageMarks: 6,
+        topics: [
+          { id: 'c12-chem-sn1-sn2', title: 'SN1 vs SN2 Mechanisms, Chirality & Elimination Reactions', summary: 'Nucleophilic substitution stereochemistry, optical activity, racemization, Saytzeff rule, and aryl halide reactivity.', keyTerms: ['SN1', 'SN2', 'Chirality', 'Walden Inversion'] },
+        ],
+      },
+      {
+        id: 'c12-chem-ch8', title: 'Aldehydes, Ketones and Carboxylic Acids', weightageMarks: 8,
+        topics: [
+          { id: 'c12-chem-carbonyl', title: 'Nucleophilic Addition, Aldol, Cannizzaro & Acidity Trends', summary: 'Tollens/Fehling tests, aldol condensation, Cannizzaro disproportionation, and HVZ reaction of carboxylic acids.', keyTerms: ['Aldol Condensation', 'Cannizzaro', 'Tollens Test', 'Carboxyl Acidity'] },
+        ],
+      },
+      {
+        id: 'c12-chem-ch10', title: 'Biomolecules', weightageMarks: 7,
+        topics: [
+          { id: 'c12-chem-biomol', title: 'Carbohydrates, Amino Acids, Proteins & Nucleic Acids', summary: 'Anomers of glucose, peptide linkage, denaturation, DNA/RNA base pairing, and vitamin deficiency overview.', keyTerms: ['Glycosidic Bond', 'Zwitterion', 'Peptide Linkage', 'Denaturation'] },
+        ],
+      },
     ],
     ['science', 'custom'],
   ),
@@ -286,6 +334,18 @@ const CLASS_12_SUBJECTS: SubjectDefinition[] = [
         id: 'c12-math-ch7', title: 'Integrals & Differential Equations', weightageMarks: 20,
         topics: [
           { id: 'c12-math-integrals', title: 'Integration Methods, Definite Properties & Area Under Curves', summary: 'Substitution, partial fractions, integration by parts, King’s property, and linear/homogeneous differential equations.', keyTerms: ['Partial Fractions', 'Definite Integral', 'Integrating Factor', 'General Solution'] },
+        ],
+      },
+      {
+        id: 'c12-math-ch10', title: 'Vector Algebra & Three-Dimensional Geometry', weightageMarks: 14,
+        topics: [
+          { id: 'c12-math-vectors-3d', title: 'Dot & Cross Products, Skew Lines & Shortest Distance', summary: 'Direction cosines, vector projections, scalar/vector equations of lines, and angle/distance between lines in 3D space.', keyTerms: ['Dot Product', 'Cross Product', 'Direction Cosines', 'Skew Lines'] },
+        ],
+      },
+      {
+        id: 'c12-math-ch12', title: 'Linear Programming', weightageMarks: 5,
+        topics: [
+          { id: 'c12-math-lpp', title: 'Graphical Formulation, Feasible Region & Corner Point Method', summary: 'Objective function optimization, bounded vs unbounded regions, constraints, and iso-cost line interpretation.', keyTerms: ['Feasible Region', 'Corner Point', 'Objective Function'] },
         ],
       },
       {
@@ -350,15 +410,33 @@ const CLASS_12_SUBJECTS: SubjectDefinition[] = [
         ],
       },
       {
+        id: 'c12-bio-ch2', title: 'Human Reproduction & Reproductive Health', weightageMarks: 10,
+        topics: [
+          { id: 'c12-bio-gametogenesis', title: 'Gametogenesis, Menstrual Cycle, Fertilisation & Implantation', summary: 'Spermatogenesis vs oogenesis, hormonal control (FSH/LH/estrogen/progesterone), blastocyst formation, and ART techniques.', keyTerms: ['LH Surge', 'Corpus Luteum', 'Placenta', 'IVF / ZIFT'] },
+        ],
+      },
+      {
         id: 'c12-bio-ch4', title: 'Principles of Inheritance & Molecular Basis', weightageMarks: 20,
         topics: [
           { id: 'c12-bio-dna', title: 'DNA Structure, Replication, Transcription & Lac Operon', summary: 'Semi-conservative replication, genetic code degeneracy, translation machinery, and prokaryotic gene regulation.', keyTerms: ['Okazaki Fragments', 'Lac Operon', 'Genetic Code', 'Codon'] },
         ],
       },
       {
+        id: 'c12-bio-ch7', title: 'Human Health and Disease', weightageMarks: 8,
+        topics: [
+          { id: 'c12-bio-immunity', title: 'Innate vs Acquired Immunity, Vaccines, AIDS & Cancer', summary: 'Antibody structure (H2L2), active vs passive immunization, HIV retrovirus lifecycle, and proto-oncogenes.', keyTerms: ['IgG / IgA', 'Active Immunity', 'Retrovirus', 'Metastasis'] },
+        ],
+      },
+      {
         id: 'c12-bio-ch9', title: 'Biotechnology: Principles and Processes', weightageMarks: 12,
         topics: [
           { id: 'c12-bio-pcr', title: 'Restriction Enzymes, Vectors, Gel Electrophoresis & PCR', summary: 'Recombinant DNA workflow, selectable markers, cloning plasmids, and bioreactors.', keyTerms: ['EcoRI', 'pBR322', 'PCR', 'Bioreactor'] },
+        ],
+      },
+      {
+        id: 'c12-bio-ch12', title: 'Ecosystem & Biodiversity Conservation', weightageMarks: 10,
+        topics: [
+          { id: 'c12-bio-ecology', title: 'Productivity, Energy Pyramids, Species-Area & In-situ Conservation', summary: 'GPP vs NPP, 10% energy rule, decomposition steps, Evil Quartet biodiversity loss, and biosphere reserves.', keyTerms: ['NPP', 'Trophic Level', 'Hotspots', 'In-situ Conservation'] },
         ],
       },
     ],
@@ -399,6 +477,12 @@ const CLASS_12_SUBJECTS: SubjectDefinition[] = [
         ],
       },
       {
+        id: 'c12-acc-ch4', title: 'Reconstitution & Dissolution of Partnership Firm', weightageMarks: 16,
+        topics: [
+          { id: 'c12-acc-dissolution', title: 'Goodwill Valuation, Revaluation A/c & Realisation Account', summary: 'Admission/retirement gaining and sacrificing ratios, hidden goodwill, and step-by-step settlement on dissolution.', keyTerms: ['Sacrificing Ratio', 'Revaluation A/c', 'Realisation A/c', 'Capital Adjustment'] },
+        ],
+      },
+      {
         id: 'c12-acc-ch2', title: 'Company Accounts — Issue of Shares & Debentures', weightageMarks: 24,
         topics: [
           { id: 'c12-acc-shares', title: 'Pro-rata Allotment, Forfeiture & Reissue of Shares', summary: 'Oversubscription journal entries, calls-in-arrears, share forfeiture account, and capital reserve calculation.', keyTerms: ['Pro-rata', 'Share Forfeiture', 'Securities Premium', 'Capital Reserve'] },
@@ -424,6 +508,12 @@ const CLASS_12_SUBJECTS: SubjectDefinition[] = [
         ],
       },
       {
+        id: 'c12-bst-ch4', title: 'Planning, Organising, Staffing & Directing', weightageMarks: 20,
+        topics: [
+          { id: 'c12-bst-functions', title: 'Delegation vs Decentralisation, Maslow Hierarchy & Leadership Styles', summary: 'Steps of planning, functional vs divisional structures, recruitment/selection process, motivation theories, and communication barriers.', keyTerms: ['Delegation', 'Decentralisation', 'Maslow Hierarchy', 'Grapevine'] },
+        ],
+      },
+      {
         id: 'c12-bst-ch9', title: 'Financial Management & Marketing Mix', weightageMarks: 24,
         topics: [
           { id: 'c12-bst-fin-mgmt', title: 'Capital Structure, Working Capital & 4Ps of Marketing', summary: 'Trading on equity, dividend decisions, product/price/place/promotion strategies, and Consumer Protection Act 2019.', keyTerms: ['Trading on Equity', 'Capital Structure', 'Marketing Mix', 'Consumer Rights'] },
@@ -440,6 +530,12 @@ const CLASS_12_SUBJECTS: SubjectDefinition[] = [
         id: 'c12-eco-ch1', title: 'National Income and Related Aggregates', weightageMarks: 10,
         topics: [
           { id: 'c12-eco-gdp', title: 'Circular Flow, Value Added, Income & Expenditure Methods', summary: 'Gross vs Net, Domestic vs National, Factor Cost vs Market Price conversions, and nominal vs real GDP.', keyTerms: ['NNP_FC', 'GDP Deflator', 'Value Added', 'Externalities'] },
+        ],
+      },
+      {
+        id: 'c12-eco-ch2', title: 'Money, Banking & Balance of Payments', weightageMarks: 12,
+        topics: [
+          { id: 'c12-eco-money-bop', title: 'Credit Creation, RBI Instruments & Foreign Exchange Rate', summary: 'Money multiplier (1/LRR), Repo/CRR/SLR/OMOs, fixed vs flexible exchange rates, and current/capital account BoP.', keyTerms: ['Money Multiplier', 'CRR / SLR', 'Repo Rate', 'Balance of Payments'] },
         ],
       },
       {
@@ -489,6 +585,12 @@ const CLASS_12_SUBJECTS: SubjectDefinition[] = [
           { id: 'c12-pol-india-build', title: 'Nation Building, Emergency Era & Coalition Politics', summary: 'Linguistic reorganization, princely state integration, constitutional resilience, and rise of regional parties.', keyTerms: ['Federalism', 'Emergency 1975', 'Coalition Era', 'Reorganization'] },
         ],
       },
+      {
+        id: 'c12-pol-ch6', title: 'Environment, Security & Globalisation', weightageMarks: 12,
+        topics: [
+          { id: 'c12-pol-global', title: 'Traditional vs Non-Traditional Security, Kyoto/Paris & Globalisation', summary: 'Human security, common but differentiated responsibilities (CBDR), and economic/cultural impacts of globalisation on India.', keyTerms: ['CBDR', 'Kyoto Protocol', 'Non-traditional Security', 'Globalisation'] },
+        ],
+      },
     ],
     ['humanities', 'custom'],
   ),
@@ -500,6 +602,18 @@ const CLASS_12_SUBJECTS: SubjectDefinition[] = [
         id: 'c12-hist-ch1', title: 'Bricks, Beads and Bones — The Harappan Civilisation', weightageMarks: 8,
         topics: [
           { id: 'c12-hist-harappa', title: 'Urban Planning, Trade, Craft Production & Decline', summary: 'Mohenjodaro citadel/lower town layout, drainage systems, seals, script mystery, and archaeological methods.', keyTerms: ['Citadel', 'Great Bath', 'Steatite Seals', 'Meluhha'] },
+        ],
+      },
+      {
+        id: 'c12-hist-ch2', title: 'Kings, Farmers and Towns (Early States & Economies)', weightageMarks: 8,
+        topics: [
+          { id: 'c12-hist-maurya', title: 'Mahajanapadas, Ashokan Edicts & Gupta Administration', summary: 'Brahmi/Kharosthi decipherment by Prinsep, Magadha’s rise, Dhamma policy, and land grant inscriptions.', keyTerms: ['Ashokan Edicts', 'Mahajanapadas', 'James Prinsep', 'Agrahara'] },
+        ],
+      },
+      {
+        id: 'c12-hist-ch6', title: 'Bhakti-Sufi Traditions (8th–18th Century)', weightageMarks: 8,
+        topics: [
+          { id: 'c12-hist-bhakti', title: 'Alvars, Nayanars, Kabir, Guru Nanak, Mirabai & Chishti Silsila', summary: 'Saguna vs Nirguna bhakti, khanqahs, qawwali traditions, and vernacular religious synthesis.', keyTerms: ['Alvars & Nayanars', 'Nirguna Bhakti', 'Chishti Silsila', 'Khanqah'] },
         ],
       },
       {
@@ -519,6 +633,12 @@ const CLASS_12_SUBJECTS: SubjectDefinition[] = [
         id: 'c12-geo-ch1', title: 'Population Distribution, Human Development & Economic Activities', weightageMarks: 22,
         topics: [
           { id: 'c12-geo-hdi', title: 'Demographic Transition Theory & Human Development Index', summary: 'Stages of population change, density patterns, primary/secondary/tertiary sectors, and India’s regional indicators.', keyTerms: ['HDI', 'Demographic Transition', 'Quaternary Sector'] },
+        ],
+      },
+      {
+        id: 'c12-geo-ch8', title: 'Transport, Communication & International Trade', weightageMarks: 14,
+        topics: [
+          { id: 'c12-geo-trade', title: 'Major Sea/Air Routes, Suez & Panama Canals, WTO & Indian Ports', summary: 'Trans-continental railways, bilateral vs multilateral trade, balance of trade, and strategic ports of India.', keyTerms: ['Suez Canal', 'WTO', 'Balance of Trade', 'Trans-Siberian Railway'] },
         ],
       },
     ],
@@ -745,9 +865,21 @@ const CLASS_10_SUBJECTS: SubjectDefinition[] = [
         ],
       },
       {
+        id: 'c10-math-ch5', title: 'Arithmetic Progressions & Coordinate Geometry', weightageMarks: 12,
+        topics: [
+          { id: 'c10-math-ap', title: 'nth Term, Sum of n Terms, Distance & Section Formula', summary: 'Common difference sequences, midpoint theorem applications, and real-life savings/seating progression problems.', keyTerms: ['Common Difference', 'Sum Formula', 'Distance Formula', 'Section Formula'] },
+        ],
+      },
+      {
         id: 'c10-math-ch8', title: 'Introduction to Trigonometry & Applications', weightageMarks: 12,
         topics: [
           { id: 'c10-math-trig', title: 'Trigonometric Ratios, Identities & Heights/Distances', summary: 'Standard angle ratios (0°–90°), Pythagorean identities, angle of elevation and depression.', keyTerms: ['sin²θ + cos²θ = 1', 'Angle of Elevation', 'Line of Sight'] },
+        ],
+      },
+      {
+        id: 'c10-math-ch14', title: 'Statistics & Probability', weightageMarks: 11,
+        topics: [
+          { id: 'c10-math-stats', title: 'Mean, Median, Mode of Grouped Data & Empirical Relation', summary: 'Assumed mean and step-deviation methods, modal/median classes, and single-event theoretical probability.', keyTerms: ['Grouped Mean', 'Median Class', 'Mode', 'Sample Space'] },
         ],
       },
     ],
@@ -769,9 +901,27 @@ const CLASS_10_SUBJECTS: SubjectDefinition[] = [
         ],
       },
       {
+        id: 'c10-sci-ch4', title: 'Carbon and its Compounds', weightageMarks: 8,
+        topics: [
+          { id: 'c10-sci-carbon', title: 'Covalent Bonding, Homologous Series, Ethanol & Soaps', summary: 'Catenation, tetravalency, functional groups, esterification, saponification, and micelle cleansing action.', keyTerms: ['Catenation', 'Homologous Series', 'Esterification', 'Micelles'] },
+        ],
+      },
+      {
+        id: 'c10-sci-ch6', title: 'Life Processes', weightageMarks: 9,
+        topics: [
+          { id: 'c10-sci-life', title: 'Nutrition, Respiration, Transportation & Excretion', summary: 'Photosynthesis equation, aerobic vs anaerobic breakdown, double circulation in heart, and nephron filtration.', keyTerms: ['Stomata', 'ATP', 'Double Circulation', 'Nephron'] },
+        ],
+      },
+      {
         id: 'c10-sci-ch10', title: 'Light — Reflection, Refraction & Human Eye', weightageMarks: 12,
         topics: [
           { id: 'c10-sci-light', title: 'Mirror & Lens Formula, Magnification & Defects of Vision', summary: 'Ray diagrams, sign convention, Snell’s law, refractive index, myopia, hypermetropia, and dispersion.', keyTerms: ['Snell Law', 'Focal Length', 'Myopia', 'Dispersion'] },
+        ],
+      },
+      {
+        id: 'c10-sci-ch12', title: 'Electricity & Magnetic Effects of Current', weightageMarks: 13,
+        topics: [
+          { id: 'c10-sci-elec', title: 'Ohm’s Law, Series/Parallel Resistors, Joule Heating & Flemming Rules', summary: 'Equivalent resistance, electrical power (P=VI=I²R), magnetic field of solenoid, and domestic safety circuits.', keyTerms: ['Ohm Law', 'Resistivity', 'Joule Heating', 'Solenoid'] },
         ],
       },
     ],

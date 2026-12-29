@@ -15,18 +15,26 @@ import {
 } from '@/lib/firestoreService';
 import {
   QuestionItem,
+  RoutePath,
   StoredTopicContent,
   StudyLanguage,
   UserProfile,
   countMeaningfulWords,
   countMindMapWords,
 } from '@/types/platform';
+import { AdminUniversalPage } from '@/pages/AdminUniversalPage';
 
-type AdminTab = 'audit' | 'students' | 'questions' | 'session';
+type AdminTab = 'studio' | 'audit' | 'students' | 'questions' | 'session';
 
-export function AdminCmsPage({ onOpenAuth }: { onOpenAuth: () => void }) {
+export function AdminCmsPage({
+  onOpenAuth,
+  onNavigate,
+}: {
+  onOpenAuth: () => void;
+  onNavigate?: (path: RoutePath, opts?: { universalChapterId?: string }) => void;
+}) {
   const { firebaseUser, isAdmin } = useAuth();
-  const [tab, setTab] = useState<AdminTab>('audit');
+  const [tab, setTab] = useState<AdminTab>('studio');
   const [students, setStudents] = useState<UserProfile[]>([]);
   const [storedContents, setStoredContents] = useState<StoredTopicContent[]>([]);
   const [remoteQuestions, setRemoteQuestions] = useState<QuestionItem[]>([]);
@@ -267,6 +275,7 @@ export function AdminCmsPage({ onOpenAuth }: { onOpenAuth: () => void }) {
         <div className="flex flex-wrap gap-2">
           {(
             [
+              ['studio', 'No-Code 7-Tab AI Studio'],
               ['audit', 'Content & Word-Count Audit'],
               ['students', `Students (${students.length})`],
               ['questions', `Question Bank (${VERIFIED_QUESTION_BANK.length + remoteQuestions.length})`],
@@ -279,7 +288,7 @@ export function AdminCmsPage({ onOpenAuth }: { onOpenAuth: () => void }) {
               onClick={() => setTab(id)}
               className={`px-4 py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors cursor-pointer ${
                 tab === id
-                  ? 'bg-[#0C1322] dark:bg-[#E0B44A] text-white dark:text-[#0C1322]'
+                  ? 'bg-[#4F46E5] text-white shadow-sm'
                   : 'bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-300'
               }`}
             >
@@ -294,6 +303,13 @@ export function AdminCmsPage({ onOpenAuth }: { onOpenAuth: () => void }) {
           </div>
         )}
       </div>
+
+      {tab === 'studio' && (
+        <AdminUniversalPage
+          adminEmail={firebaseUser.email || 'admin'}
+          onNavigate={onNavigate || (() => {})}
+        />
+      )}
 
       {tab === 'audit' && (
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-x-auto">

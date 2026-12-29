@@ -207,6 +207,64 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["ownerId", "name", "email", "category", "subject", "message", "status", "createdAt"]
+    },
+    "CbseSyllabusDoc": {
+      "title": "CbseSyllabusDoc",
+      "description": "Bulk-uploaded CBSE subject syllabus with chapters and topics for Classes 1 to 12.",
+      "type": "object",
+      "properties": {
+        "syllabusId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "classLevel": { "type": "integer" },
+        "stream": { "type": "string", "enum": ["none", "science", "commerce", "humanities"] },
+        "subjectCode": { "type": "string", "maxLength": 24 },
+        "subjectName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "subjectNameHi": { "type": "string", "maxLength": 160 },
+        "chapters": { "type": "array" },
+        "updatedBy": { "type": "string", "maxLength": 160 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["syllabusId", "classLevel", "stream", "subjectCode", "subjectName", "chapters", "updatedBy", "updatedAt"]
+    },
+    "ChapterContentDoc": {
+      "title": "ChapterContentDoc",
+      "description": "Cached Gemini-generated structured NCERT JSON for Brief Notes, Revision Notes, Important Questions, and Practice Quiz.",
+      "type": "object",
+      "properties": {
+        "docId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "classLevel": { "type": "integer" },
+        "stream": { "type": "string", "enum": ["none", "science", "commerce", "humanities"] },
+        "subjectName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "chapterTitle": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "language": { "type": "string", "enum": ["en", "hi"] },
+        "payloadJson": { "type": "string", "minLength": 20, "maxLength": 350000 },
+        "topicsCount": { "type": "integer" },
+        "questionsCount": { "type": "integer" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "source": { "type": "string", "enum": ["gemini", "admin"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["docId", "classLevel", "stream", "subjectName", "chapterTitle", "language", "payloadJson", "topicsCount", "questionsCount", "createdBy", "source", "updatedAt"]
+    },
+    "CbseFactoryChapterDoc": {
+      "title": "CbseFactoryChapterDoc",
+      "description": "Bilingual (EN + HI) chapter content generated and visually edited via /cbse-factory Content Factory.",
+      "type": "object",
+      "properties": {
+        "chapterDocId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "syllabusId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "classLevel": { "type": "integer" },
+        "stream": { "type": "string", "enum": ["none", "science", "commerce", "humanities"] },
+        "subjectName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "chapterNumber": { "type": "integer" },
+        "chapterTitle": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "status": { "type": "string", "enum": ["pending", "live"] },
+        "contentJson": { "type": "string", "minLength": 20, "maxLength": 450000 },
+        "topicsCount": { "type": "integer" },
+        "questionsCount": { "type": "integer" },
+        "updatedBy": { "type": "string", "maxLength": 160 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["chapterDocId", "syllabusId", "classLevel", "stream", "subjectName", "chapterNumber", "chapterTitle", "status", "contentJson", "topicsCount", "questionsCount", "updatedBy", "updatedAt"]
     }
   },
   "firestore": {
@@ -253,6 +311,18 @@
     "/supportTickets/{ticketId}": {
       "schema": { "$ref": "#/entities/SupportTicket" },
       "description": "Authenticated student help and content-report tickets."
+    },
+    "/cbse_syllabus/{syllabusId}": {
+      "schema": { "$ref": "#/entities/CbseSyllabusDoc" },
+      "description": "CBSE Class 1–12 subjects, chapters, and topics populated by Admin Syllabus Bulk Uploader."
+    },
+    "/chapter_content/{docId}": {
+      "schema": { "$ref": "#/entities/ChapterContentDoc" },
+      "description": "Cached NCERT-aligned chapter notes, revision sheets, CBSE-pattern questions, and 10-question quizzes."
+    },
+    "/cbse_chapters/{chapterDocId}": {
+      "schema": { "$ref": "#/entities/CbseFactoryChapterDoc" },
+      "description": "Bilingual (English & Hindi) CBSE chapters produced and visually edited in the Content Factory."
     }
   }
 }
