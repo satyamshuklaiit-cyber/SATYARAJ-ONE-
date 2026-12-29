@@ -16,7 +16,9 @@ import {
 import {
   db,
   handleFirestoreError,
+  isTransientOfflineError,
   OperationType,
+  waitAndReconnectFirestore,
 } from './firebase';
 import {
   ActivityRecord,
@@ -42,7 +44,14 @@ function toMillis(val: unknown): number {
 export async function fetchUserProfile(uid: string): Promise<UserProfile | null> {
   const path = `users/${uid}`;
   try {
-    const snap = await getDoc(doc(db, 'users', uid));
+    let snap;
+    try {
+      snap = await getDoc(doc(db, 'users', uid));
+    } catch (firstError) {
+      if (!isTransientOfflineError(firstError)) throw firstError;
+      await waitAndReconnectFirestore(1500);
+      snap = await getDoc(doc(db, 'users', uid));
+    }
     if (!snap.exists()) return null;
     const d = snap.data();
     return {

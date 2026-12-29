@@ -53,11 +53,51 @@ async function createApp() {
   const app = express();
   app.use(express.json({ limit: '1mb' }));
 
+  const publicDir = path.resolve(__dirname, 'public');
+  const LINK_HEADER_VALUE =
+    '</llms.txt>; rel="llms-txt"; type="text/plain", </index.md>; rel="alternate"; type="text/markdown", </sitemap.xml>; rel="sitemap"; type="application/xml", </.well-known/mcp/server-card.json>; rel="mcp-server-card"; type="application/json"';
+
+  // RFC 8288 Link header & Accept: text/markdown negotiation for homepage
+  app.use((req, res, next) => {
+    if (req.method === 'GET' || req.method === 'HEAD') {
+      if (req.path === '/' || req.path === '/index.html') {
+        res.setHeader('Link', LINK_HEADER_VALUE);
+        res.vary('Accept');
+        const accept = String(req.headers.accept || '');
+        if (accept.includes('text/markdown')) {
+          const mdPath = path.join(publicDir, 'index.md');
+          if (fs.existsSync(mdPath)) {
+            res.type('text/markdown; charset=utf-8').sendFile(mdPath);
+            return;
+          }
+        }
+      }
+    }
+    next();
+  });
+
+  const servePublicFile = (relPath: string, contentType: string) => {
+    app.get(`/${relPath}`, (_req, res) => {
+      const fullPath = path.join(publicDir, relPath);
+      if (!fs.existsSync(fullPath)) {
+        res.status(404).send('Not found');
+        return;
+      }
+      res.type(contentType).sendFile(fullPath);
+    });
+  };
+
+  servePublicFile('robots.txt', 'text/plain; charset=utf-8');
+  servePublicFile('sitemap.xml', 'application/xml; charset=utf-8');
+  servePublicFile('llms.txt', 'text/plain; charset=utf-8');
+  servePublicFile('index.md', 'text/markdown; charset=utf-8');
+  servePublicFile('.well-known/mcp/server-card.json', 'application/json; charset=utf-8');
+
   app.get('/api/health', (_req, res) => {
     res.json({
       status: 'ok',
       platform: 'SatyaRaj ONE',
-      domain: 'www.satyarajone.in',
+      domain: 'satyarajone.in',
       aiConfigured: Boolean(ai),
       timestamp: new Date().toISOString(),
     });

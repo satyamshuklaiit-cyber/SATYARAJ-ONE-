@@ -1,0 +1,37 @@
+Options -MultiViews
+RewriteEngine On
+RewriteBase /
+
+# Serve Markdown homepage when agents request Accept: text/markdown on /
+RewriteCond %{HTTP:Accept} text/markdown [NC]
+RewriteCond %{REQUEST_URI} ^/?(index\.html)?$ [NC]
+RewriteRule ^ index.md [T=text/markdown,L]
+
+# Correct MIME types for agent & SEO discovery files
+AddType text/markdown .md
+AddType application/json .json
+AddType application/xml .xml
+AddType application/manifest+json .webmanifest
+AddType text/plain .txt
+
+# Force UTF-8 on discovery files
+<FilesMatch "\.(md|txt|xml|json)$">
+  AddDefaultCharset UTF-8
+</FilesMatch>
+
+# Advertise agent-discovery resources via RFC 8288 Link headers & Vary: Accept
+<IfModule mod_headers.c>
+  <FilesMatch "^(index\.html|index\.md)$">
+    Header append Vary Accept
+  </FilesMatch>
+  Header set Link "</llms.txt>; rel=\"llms-txt\"; type=\"text/plain\", </index.md>; rel=\"alternate\"; type=\"text/markdown\", </sitemap.xml>; rel=\"sitemap\"; type=\"application/xml\", </.well-known/mcp/server-card.json>; rel=\"mcp-server-card\"; type=\"application/json\""
+</IfModule>
+
+# Ensure .well-known, robots.txt, sitemap.xml, llms.txt, and index.md serve directly
+RewriteRule ^\.well-known/ - [L]
+RewriteRule ^(robots\.txt|sitemap\.xml|llms\.txt|index\.md)$ - [L]
+
+# SPA fallback for React client-side routes
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.html [L]

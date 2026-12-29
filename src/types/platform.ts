@@ -244,7 +244,10 @@ export type RoutePath =
   | 'disclaimer'
   | 'copyright'
   | 'universal-chapter'
-  | 'mistake-bank';
+  | 'mistake-bank'
+  | 'blogs'
+  | 'exam-guide'
+  | 'editorial-policy';
 
 export type NcertExamTag = 'CBSE' | 'NEET' | 'JEE' | 'CUET' | 'UPSC';
 export type ExamPortalId = 'cbse' | 'upsc' | 'jee' | 'neet' | 'ssc' | 'cuet' | 'clat';
@@ -256,6 +259,8 @@ export interface RouteState {
   chapterId?: string;
   topicId?: string;
   universalChapterId?: string;
+  blogSlug?: string;
+  guideSlug?: string;
   examId?: string;
   portalId?: ExamPortalId;
   portalTab?: string;

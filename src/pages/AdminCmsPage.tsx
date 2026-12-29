@@ -23,15 +23,20 @@ import {
   countMindMapWords,
 } from '@/types/platform';
 import { AdminUniversalPage } from '@/pages/AdminUniversalPage';
+import { AdminBlogsPanel } from '@/pages/AdminBlogsPanel';
+import { AdminEditorialRegistryPanel } from '@/pages/AdminEditorialRegistryPanel';
+import { RouteState } from '@/types/platform';
 
-type AdminTab = 'studio' | 'audit' | 'students' | 'questions' | 'session';
+type AdminTab = 'studio' | 'registry' | 'blogs' | 'audit' | 'students' | 'questions' | 'session';
 
 export function AdminCmsPage({
   onOpenAuth,
   onNavigate,
+  onNavigateRoute,
 }: {
   onOpenAuth: () => void;
   onNavigate?: (path: RoutePath, opts?: { universalChapterId?: string }) => void;
+  onNavigateRoute?: (next: RouteState) => void;
 }) {
   const { firebaseUser, isAdmin } = useAuth();
   const [tab, setTab] = useState<AdminTab>('studio');
@@ -276,6 +281,8 @@ export function AdminCmsPage({
           {(
             [
               ['studio', 'No-Code 7-Tab AI Studio'],
+              ['registry', 'Editorial Registry (500)'],
+              ['blogs', 'My Blogs & News'],
               ['audit', 'Content & Word-Count Audit'],
               ['students', `Students (${students.length})`],
               ['questions', `Question Bank (${VERIFIED_QUESTION_BANK.length + remoteQuestions.length})`],
@@ -308,6 +315,20 @@ export function AdminCmsPage({
         <AdminUniversalPage
           adminEmail={firebaseUser.email || 'admin'}
           onNavigate={onNavigate || (() => {})}
+        />
+      )}
+
+      {tab === 'registry' && (
+        <AdminEditorialRegistryPanel
+          adminEmail={firebaseUser.email || 'admin'}
+          onNavigateRoute={onNavigateRoute}
+        />
+      )}
+
+      {tab === 'blogs' && (
+        <AdminBlogsPanel
+          adminEmail={firebaseUser.email || 'admin'}
+          onNavigate={onNavigate}
         />
       )}
 

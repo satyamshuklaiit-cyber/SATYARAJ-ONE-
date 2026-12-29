@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Bar,
   BarChart,
@@ -31,6 +31,7 @@ import {
   getSpacedRevisions,
   getStudyStreakStats,
 } from '@/lib/studyProgressStore';
+import { syncRevisionToCloud } from '@/lib/universalCloudSync';
 import { PRELOADED_UNIVERSAL_CHAPTERS } from '@/data/universalChaptersData';
 
 function modeToTopicTab(mode: 'learn' | 'revision' | 'practice') {
@@ -70,8 +71,19 @@ export function DashboardPage({
   const [newGoalTitle, setNewGoalTitle] = useState('');
   const [newGoalDate, setNewGoalDate] = useState('');
   const [revisions, setRevisions] = useState(() => getSpacedRevisions());
-  const streakStats = useMemo(() => getStudyStreakStats(), []);
-  const quickResume = useMemo(() => getQuickResume(), []);
+  const [streakStats, setStreakStats] = useState(() => getStudyStreakStats());
+  const [quickResume, setQuickResume] = useState(() => getQuickResume());
+
+  useEffect(() => {
+    const syncLocalViews = () => {
+      setRevisions(getSpacedRevisions());
+      setStreakStats(getStudyStreakStats());
+      setQuickResume(getQuickResume());
+    };
+    window.addEventListener('sr1:progress-updated', syncLocalViews);
+    return () => window.removeEventListener('sr1:progress-updated', syncLocalViews);
+  }, []);
+
   const dailyPct = Math.min(
     100,
     Math.round((streakStats.todayMinutes / Math.max(1, streakStats.dailyGoalMinutes)) * 100),
@@ -79,7 +91,12 @@ export function DashboardPage({
 
   const handleMarkRevised = (chapterId: string) => {
     advanceRevisionStage(chapterId);
-    setRevisions(getSpacedRevisions());
+    const updatedList = getSpacedRevisions();
+    setRevisions(updatedList);
+    const updatedEntry = updatedList.find((x) => x.chapterId === chapterId);
+    if (updatedEntry) {
+      syncRevisionToCloud(updatedEntry).catch(() => undefined);
+    }
   };
 
   const universalRetentionHub = (
@@ -524,6 +541,12 @@ export function DashboardPage({
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-300 mt-1.5">
             Continue where you left off, track your goals, and focus on weak topics from real tests.
+          </p>
+          <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 mt-2">
+            {t(
+              'Study record synced to your account — return anytime on any device.',
+              'आपका अध्ययन रिकॉर्ड खाते में सुरक्षित है — कभी भी लॉगिन कर देखें।',
+            )}
           </p>
         </div>
         <div className="flex flex-wrap gap-3">

@@ -1,0 +1,32 @@
+# SatyaRaj ONE — Crawl Policy & Content Signals
+# https://satyarajone.in/
+
+User-agent: *
+Allow: /
+Allow: /about
+Allow: /ajs-group
+Allow: /contact
+Allow: /faq
+Allow: /privacy
+Allow: /terms
+Allow: /disclaimer
+Allow: /copyright
+Allow: /cbse-hub
+Allow: /sample-papers
+Allow: /study-material
+Allow: /exams/
+Allow: /chapter/
+Allow: /guides/
+Allow: /blogs
+Allow: /editorial-policy
+Disallow: /admin
+Disallow: /admin-cbse
+Disallow: /cbse-cms
+Disallow: /cbse-factory
+Disallow: /dashboard
+Disallow: /profile
+Disallow: /api/
+
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+
+Sitemap: https://satyarajone.in/sitemap.xml

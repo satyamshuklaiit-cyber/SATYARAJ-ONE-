@@ -1,0 +1,61 @@
+# SatyaRaj ONE
+
+> One Nation. One Lakshya. One Future. — Bilingual (English & Hindi) Indian educational platform operated by AJS Group covering CBSE Classes 1–12, JEE Main & Advanced, NEET UG, UPSC CSE (Prelims & Mains), SSC (CGL & CHSL), CUET UG, and CLAT UG.
+
+Markdown homepage: https://satyarajone.in/index.md
+Sitemap: https://satyarajone.in/sitemap.xml
+MCP Server Card: https://satyarajone.in/.well-known/mcp/server-card.json
+Contact: mailto:support@satyarajone.in | tel:+917307427221
+Social (@satyarajone): Instagram (https://instagram.com/satyarajone) | YouTube (https://youtube.com/@satyarajone) | X (https://x.com/satyarajone) | LinkedIn (https://linkedin.com/company/satyarajone) | Facebook (https://facebook.com/satyarajone) | Telegram (https://t.me/satyarajone)
+
+## Core Study & Examination Portals
+- [Home](https://satyarajone.in/): Class 1–12 selector, competitive exam portals, and featured 7-tab chapters.
+- [CBSE Study Hub](https://satyarajone.in/cbse-hub): Class- and stream-filtered CBSE revision sheets, notes, and syllabus guides.
+- [CBSE Sample Papers](https://satyarajone.in/sample-papers): Printable Class 6–12 sample question papers with marking schemes.
+- [Study Material Library](https://satyarajone.in/study-material): Structured bilingual chapter notes and revision guides.
+- [Explore Exams](https://satyarajone.in/exams): Overview of JEE, NEET, UPSC, SSC, CUET, and CLAT exam portals.
+- [JEE Main & Advanced](https://satyarajone.in/exams/jee): Syllabus, eligibility, formulas, Physics/Chemistry/Mathematics prep.
+- [NEET UG](https://satyarajone.in/exams/neet): Biology, Physics, Chemistry NCERT-aligned preparation.
+- [UPSC CSE](https://satyarajone.in/exams/upsc): Prelims (GS I & CSAT), Mains, eligibility, and strategy guides.
+- [SSC CGL & CHSL](https://satyarajone.in/exams/ssc): Dedicated CGL and CHSL subject notes, mindmaps, and exam pattern guides.
+- [CUET UG](https://satyarajone.in/exams/cuet): Domain subjects, languages, and NCERT-aligned preparation.
+- [CLAT UG](https://satyarajone.in/exams/clat): Legal reasoning, logical reasoning, English, and current affairs.
+- [CBT Mock Test Centre](https://satyarajone.in/tests): Timed exam-specific mock tests with negative marking and automatic Mistake Bank.
+- [Current Affairs](https://satyarajone.in/current-affairs): Bilingual static-to-current briefings for UPSC, SSC, and CUET.
+- [Exam Tracker](https://satyarajone.in/tracker): Upcoming national exam schedules and syllabus milestones.
+
+## Interactive 7-Tab Universal Chapters
+- [CBSE Class 12 Physics — Electric Charges and Fields](https://satyarajone.in/chapter/univ_cbse_c12_physics_ch1)
+- [UPSC Polity — Fundamental Rights (Articles 12–35)](https://satyarajone.in/chapter/univ_upsc_polity_fr)
+- [SSC Quant — Percentage, Profit–Loss & Successive Discounts](https://satyarajone.in/chapter/univ_ssc_quant_percent)
+- [NEET Biology — Human Reproduction](https://satyarajone.in/chapter/univ_neet_bio_human_repro)
+- [Mistake Bank & Auto Error Notebook](https://satyarajone.in/mistake-bank)
+
+## Dedicated Exam Guides, Syllabus & Comparisons
+- [All Exam Guides Hub](https://satyarajone.in/guides): Complete index of 12 structured exam guides linked to official authorities.
+- [UPSC Civil Services (CSE) Guide (12-Part Bilingual Knowledge Cluster)](https://satyarajone.in/guides/upsc-civil-services): Full English & Hindi guides covering [Eligibility](https://satyarajone.in/guides/upsc-civil-services/eligibility), [Age Limit](https://satyarajone.in/guides/upsc-civil-services/age-limit), [Qualification](https://satyarajone.in/guides/upsc-civil-services/qualification), [Syllabus](https://satyarajone.in/guides/upsc-civil-services/syllabus), [Exam Pattern](https://satyarajone.in/guides/upsc-civil-services/exam-pattern), [Application Process](https://satyarajone.in/guides/upsc-civil-services/application-process), [Selection Process](https://satyarajone.in/guides/upsc-civil-services/selection-process), [Salary & Career](https://satyarajone.in/guides/upsc-civil-services/salary-career), [Preparation Strategy](https://satyarajone.in/guides/upsc-civil-services/preparation-strategy), [PYQ Analysis](https://satyarajone.in/guides/upsc-civil-services/pyq-analysis), and [Official Updates](https://satyarajone.in/guides/upsc-civil-services/official-updates).
+- [SSC CGL Guide (12-Part Bilingual Knowledge Cluster)](https://satyarajone.in/guides/ssc-cgl): Full English & Hindi guides covering [Eligibility](https://satyarajone.in/guides/ssc-cgl/eligibility), [Age Limit](https://satyarajone.in/guides/ssc-cgl/age-limit), [Qualification](https://satyarajone.in/guides/ssc-cgl/qualification), [Syllabus](https://satyarajone.in/guides/ssc-cgl/syllabus), [Exam Pattern](https://satyarajone.in/guides/ssc-cgl/exam-pattern), [Application Process](https://satyarajone.in/guides/ssc-cgl/application-process), [Selection Process](https://satyarajone.in/guides/ssc-cgl/selection-process), [Salary & Career](https://satyarajone.in/guides/ssc-cgl/salary-career), [Preparation Strategy](https://satyarajone.in/guides/ssc-cgl/preparation-strategy), [PYQ Analysis](https://satyarajone.in/guides/ssc-cgl/pyq-analysis), and [Official Updates](https://satyarajone.in/guides/ssc-cgl/official-updates).
+- [SSC CHSL Guide](https://satyarajone.in/guides/ssc-chsl)
+- [SSC MTS Guide](https://satyarajone.in/guides/ssc-mts)
+- [Banking Exams (IBPS / SBI PO & Clerk)](https://satyarajone.in/guides/banking-exams)
+- [Railway Exams (RRB NTPC & Group D)](https://satyarajone.in/guides/railway-exams)
+- [JEE Main Guide (12-Part Bilingual Knowledge Cluster)](https://satyarajone.in/guides/jee-main): Full English & Hindi guides covering [Eligibility](https://satyarajone.in/guides/jee-main/eligibility), [Age Limit](https://satyarajone.in/guides/jee-main/age-limit), [Qualification](https://satyarajone.in/guides/jee-main/qualification), [Syllabus](https://satyarajone.in/guides/jee-main/syllabus), [Exam Pattern](https://satyarajone.in/guides/jee-main/exam-pattern), [Application Process](https://satyarajone.in/guides/jee-main/application-process), [Selection Process](https://satyarajone.in/guides/jee-main/selection-process), [Salary & Career](https://satyarajone.in/guides/jee-main/salary-career), [Preparation Strategy](https://satyarajone.in/guides/jee-main/preparation-strategy), [PYQ Analysis](https://satyarajone.in/guides/jee-main/pyq-analysis), and [Official Updates](https://satyarajone.in/guides/jee-main/official-updates).
+- [JEE Advanced Guide](https://satyarajone.in/guides/jee-advanced)
+- [NEET UG Guide (12-Part Bilingual Knowledge Cluster)](https://satyarajone.in/guides/neet-ug): Full English & Hindi guides covering [Eligibility](https://satyarajone.in/guides/neet-ug/eligibility), [Age Limit](https://satyarajone.in/guides/neet-ug/age-limit), [Qualification](https://satyarajone.in/guides/neet-ug/qualification), [Syllabus](https://satyarajone.in/guides/neet-ug/syllabus), [Exam Pattern](https://satyarajone.in/guides/neet-ug/exam-pattern), [Application Process](https://satyarajone.in/guides/neet-ug/application-process), [Selection Process](https://satyarajone.in/guides/neet-ug/selection-process), [Salary & Career](https://satyarajone.in/guides/neet-ug/salary-career), [Preparation Strategy](https://satyarajone.in/guides/neet-ug/preparation-strategy), [PYQ Analysis](https://satyarajone.in/guides/neet-ug/pyq-analysis), and [Official Updates](https://satyarajone.in/guides/neet-ug/official-updates).
+- [CUET UG Guide (12-Part Bilingual Knowledge Cluster)](https://satyarajone.in/guides/cuet-ug): Full English & Hindi guides covering [Eligibility](https://satyarajone.in/guides/cuet-ug/eligibility), [Age Limit](https://satyarajone.in/guides/cuet-ug/age-limit), [Qualification](https://satyarajone.in/guides/cuet-ug/qualification), [Syllabus](https://satyarajone.in/guides/cuet-ug/syllabus), [Exam Pattern](https://satyarajone.in/guides/cuet-ug/exam-pattern), [Application Process](https://satyarajone.in/guides/cuet-ug/application-process), [Selection Process](https://satyarajone.in/guides/cuet-ug/selection-process), [Salary & Career](https://satyarajone.in/guides/cuet-ug/salary-career), [Preparation Strategy](https://satyarajone.in/guides/cuet-ug/preparation-strategy), [PYQ Analysis](https://satyarajone.in/guides/cuet-ug/pyq-analysis), and [Official Updates](https://satyarajone.in/guides/cuet-ug/official-updates).
+- [CLAT UG Guide](https://satyarajone.in/guides/clat-ug)
+- [CBSE Classes 1–12 Guide](https://satyarajone.in/guides/cbse-classes-1-12)
+- [Compare Indian Exams](https://satyarajone.in/guides/compare-indian-exams)
+- [Government Exams After Graduation](https://satyarajone.in/guides/government-exams-after-graduation)
+- [Educational Blogs & Articles](https://satyarajone.in/blogs)
+
+## About, Support & Legal
+- [About SatyaRaj ONE](https://satyarajone.in/about)
+- [AJS Group](https://satyarajone.in/ajs-group)
+- [Editorial & Correction Policy](https://satyarajone.in/editorial-policy)
+- [Contact & Help Centre](https://satyarajone.in/contact)
+- [Frequently Asked Questions](https://satyarajone.in/faq)
+- [Privacy Policy](https://satyarajone.in/privacy)
+- [Terms and Conditions](https://satyarajone.in/terms)
+- [Disclaimer](https://satyarajone.in/disclaimer)
+- [Copyright Policy](https://satyarajone.in/copyright)

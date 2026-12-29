@@ -52,9 +52,9 @@ export function HomePage({
   };
 
   return (
-    <div className="bg-[#FAFAF8] dark:bg-slate-950">
+    <div className="bg-transparent">
       {/* First Screen: Immediately answers Where to go, What to study, How it helps */}
-      <section className="bg-white dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800">
+      <section className="bg-white/68 dark:bg-slate-950/60 backdrop-blur-[2px] border-b border-slate-200/80 dark:border-slate-800/80">
         <div className="max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20 space-y-10">
           <div className="max-w-3xl mx-auto text-center space-y-5">
             <p className="text-xs font-semibold tracking-[0.12em] text-[#B88A24] dark:text-[#E0B44A]">
@@ -73,6 +73,10 @@ export function HomePage({
             <form
               onSubmit={handleHeroSearch}
               className="flex flex-col sm:flex-row gap-2 max-w-xl mx-auto pt-2"
+              {...({
+                toolname: 'search_study_library',
+                tooldescription: 'Search CBSE Classes 1-12, competitive exams, subjects, chapters, and study notes on SatyaRaj ONE.',
+              } as Record<string, string>)}
             >
               <div className="relative flex-1">
                 <Search className="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" />
@@ -304,6 +308,68 @@ export function HomePage({
               Chapter-wise MCQs, assertion–reason &amp; board questions, plus timed 10, 20, or 50-question tests that pinpoint your weak topics.
             </p>
           </div>
+        </div>
+      </section>
+
+      {/* Popular Exam Guides & Syllabuses (High-Intent SEO Internal Links) */}
+      <section className="max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8 pb-14 space-y-5">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="space-y-1">
+            <h2 className="font-editorial text-2xl sm:text-3xl font-semibold text-[#0C1322] dark:text-white">
+              Popular Exam Guides &amp; Syllabuses
+            </h2>
+            <p className="text-sm text-slate-600 dark:text-slate-300">
+              Official-source guides covering eligibility, pattern, syllabus, preparation roadmap, and FAQs.
+            </p>
+          </div>
+          <a
+            href="/guides"
+            onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+              e.preventDefault();
+              navigate({ page: 'exam-guide' });
+            }}
+            className="inline-flex items-center gap-1 text-sm font-semibold text-[#1B4D89] dark:text-[#E0B44A] hover:underline cursor-pointer"
+          >
+            View All 12 Guides
+            <ArrowRight className="w-4 h-4" />
+          </a>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          {[
+            { slug: 'upsc-civil-services', title: 'UPSC CSE Syllabus & Pattern', sub: 'Prelims, Mains & Interview' },
+            { slug: 'ssc-cgl', title: 'SSC CGL Eligibility & Syllabus', sub: 'Tier-I & Tier-II Guide' },
+            { slug: 'ssc-chsl', title: 'SSC CHSL Exam Guide', sub: 'LDC, JSA & DEO After 12th' },
+            { slug: 'banking-exams', title: 'IBPS & SBI Banking Exams', sub: 'PO, Clerk & SO Guide' },
+            { slug: 'railway-exams', title: 'RRB NTPC & Railway Exams', sub: 'UG & Graduate Posts' },
+            { slug: 'jee-main', title: 'JEE Main Syllabus & Strategy', sub: 'NITs, IIITs & Cutoffs' },
+            { slug: 'neet-ug', title: 'NEET UG Eligibility & Pattern', sub: 'MBBS, BDS & NCERT Tips' },
+            { slug: 'cuet-ug', title: 'CUET UG Subject & Syllabus', sub: 'Central Universities' },
+            { slug: 'cbse-classes-1-12', title: 'CBSE Classes 1–12 Guide', sub: 'NCERT Notes & Sample Papers' },
+            { slug: 'clat-ug', title: 'CLAT UG Law Entrance', sub: 'NLUs Pattern & Reading Plan' },
+            { slug: 'compare-indian-exams', title: 'Compare Indian Exams', sub: 'UPSC vs SSC vs JEE vs NEET' },
+            { slug: 'government-exams-after-graduation', title: 'Govt Exams After Graduation', sub: 'Career & Eligibility Matrix' },
+          ].map((item) => (
+            <a
+              key={item.slug}
+              href={`/guides/${item.slug}`}
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                e.preventDefault();
+                navigate({ page: 'exam-guide', guideSlug: item.slug });
+              }}
+              className="glass-card px-4 py-3.5 flex items-center justify-between gap-2 hover:border-[#1B4D89] dark:hover:border-[#E0B44A] transition-colors cursor-pointer group"
+            >
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-[#0C1322] dark:text-white group-hover:text-[#1B4D89] dark:group-hover:text-[#E0B44A] truncate">
+                  {item.title}
+                </p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">{item.sub}</p>
+              </div>
+              <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#1B4D89] dark:group-hover:text-[#E0B44A] shrink-0" />
+            </a>
+          ))}
         </div>
       </section>
 

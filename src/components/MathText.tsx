@@ -40,49 +40,70 @@ const GREEK_AND_SYMBOLS: Record<string, string> = {
   '\\in': '∈',
 };
 
-function formatMathSegment(raw: string, keyPrefix: string): React.ReactNode[] {
+function findMatchingBrace(str: string, openBraceIdx: number): number {
+  let depth = 0;
+  for (let k = openBraceIdx; k < str.length; k++) {
+    if (str[k] === '{') depth++;
+    else if (str[k] === '}') {
+      depth--;
+      if (depth === 0) return k;
+    }
+  }
+  return -1;
+}
+
+function formatMathSegment(raw: string, keyPrefix: string, depth = 0): React.ReactNode[] {
+  if (depth > 8) return [raw];
   let expr = raw.trim();
   // Replace common LaTeX symbol macros safely
   for (const [macro, sym] of Object.entries(GREEK_AND_SYMBOLS)) {
     expr = expr.split(macro).join(sym);
   }
-  expr = expr.replace(/\\vec\{([^}]+)\}/g, '$1⃗');
-  expr = expr.replace(/\\hat\{([^}]+)\}/g, '$1̂');
-  expr = expr.replace(/\\text\{([^}]+)\}/g, '$1');
-  expr = expr.replace(/\\mathrm\{([^}]+)\}/g, '$1');
-  expr = expr.replace(/\\sqrt\{([^}]+)\}/g, '√($1)');
+  expr = expr.replace(/\\vec\{([^{}]+)\}/g, '$1⃗');
+  expr = expr.replace(/\\hat\{([^{}]+)\}/g, '$1̂');
+  expr = expr.replace(/\\text\{([^{}]+)\}/g, '$1');
+  expr = expr.replace(/\\mathrm\{([^{}]+)\}/g, '$1');
+  expr = expr.replace(/\\sqrt\{([^{}]+)\}/g, '√($1)');
 
   const nodes: React.ReactNode[] = [];
   let i = 0;
   let tokenIdx = 0;
 
   while (i < expr.length) {
-    // Handle \frac{num}{den}
+    // Handle \frac{num}{den} with balanced nested braces
     if (expr.startsWith('\\frac{', i)) {
-      const numStart = i + 6;
-      const numEnd = expr.indexOf('}', numStart);
+      const numOpen = i + 5;
+      const numEnd = findMatchingBrace(expr, numOpen);
       if (numEnd !== -1 && expr[numEnd + 1] === '{') {
-        const denStart = numEnd + 2;
-        const denEnd = expr.indexOf('}', denStart);
+        const denOpen = numEnd + 1;
+        const denEnd = findMatchingBrace(expr, denOpen);
         if (denEnd !== -1) {
-          const num = expr.slice(numStart, numEnd);
-          const den = expr.slice(denStart, denEnd);
+          const num = expr.slice(numOpen + 1, numEnd);
+          const den = expr.slice(denOpen + 1, denEnd);
           nodes.push(
             <span key={`${keyPrefix}-f-${tokenIdx++}`} className="math-frac">
-              <span className="math-frac-num">{formatMathSegment(num, `${keyPrefix}-n-${tokenIdx}`)}</span>
-              <span className="math-frac-den">{formatMathSegment(den, `${keyPrefix}-d-${tokenIdx}`)}</span>
+              <span className="math-frac-num">
+                {formatMathSegment(num, `${keyPrefix}-n-${tokenIdx}`, depth + 1)}
+              </span>
+              <span className="math-frac-den">
+                {formatMathSegment(den, `${keyPrefix}-d-${tokenIdx}`, depth + 1)}
+              </span>
             </span>,
           );
           i = denEnd + 1;
           continue;
         }
       }
+      // Malformed \frac fallback: emit literal text and advance past '\\frac{'
+      nodes.push(<React.Fragment key={`${keyPrefix}-tf-${tokenIdx++}`}>{'\\frac{'}</React.Fragment>);
+      i += 6;
+      continue;
     }
 
     // Handle ^{...} or ^x
     if (expr[i] === '^') {
       if (expr[i + 1] === '{') {
-        const end = expr.indexOf('}', i + 2);
+        const end = findMatchingBrace(expr, i + 1);
         if (end !== -1) {
           nodes.push(
             <sup key={`${keyPrefix}-sup-${tokenIdx++}`} className="text-[0.75em] align-super">
@@ -101,12 +122,15 @@ function formatMathSegment(raw: string, keyPrefix: string): React.ReactNode[] {
         i += 2;
         continue;
       }
+      nodes.push(<React.Fragment key={`${keyPrefix}-care-${tokenIdx++}`}>{'^'}</React.Fragment>);
+      i += 1;
+      continue;
     }
 
     // Handle _{...} or _x
     if (expr[i] === '_') {
       if (expr[i + 1] === '{') {
-        const end = expr.indexOf('}', i + 2);
+        const end = findMatchingBrace(expr, i + 1);
         if (end !== -1) {
           nodes.push(
             <sub key={`${keyPrefix}-sub-${tokenIdx++}`} className="text-[0.75em] align-sub">
@@ -125,15 +149,23 @@ function formatMathSegment(raw: string, keyPrefix: string): React.ReactNode[] {
         i += 2;
         continue;
       }
+      nodes.push(<React.Fragment key={`${keyPrefix}-und-${tokenIdx++}`}>{'_'}</React.Fragment>);
+      i += 1;
+      continue;
     }
 
-    // Collect plain run
+    // Collect plain run (guaranteed forward progress)
     let j = i;
     while (j < expr.length && expr[j] !== '^' && expr[j] !== '_' && !expr.startsWith('\\frac{', j)) {
       j++;
     }
-    nodes.push(<React.Fragment key={`${keyPrefix}-t-${tokenIdx++}`}>{expr.slice(i, j)}</React.Fragment>);
-    i = j;
+    if (j === i) {
+      nodes.push(<React.Fragment key={`${keyPrefix}-c-${tokenIdx++}`}>{expr[i]}</React.Fragment>);
+      i += 1;
+    } else {
+      nodes.push(<React.Fragment key={`${keyPrefix}-t-${tokenIdx++}`}>{expr.slice(i, j)}</React.Fragment>);
+      i = j;
+    }
   }
 
   return nodes;

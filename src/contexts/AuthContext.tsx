@@ -9,6 +9,7 @@ import {
   auth,
   BOOTSTRAPPED_ADMIN_EMAIL,
   googleProvider,
+  isTransientOfflineError,
   testFirestoreConnection,
 } from '@/lib/firebase';
 import {
@@ -25,6 +26,7 @@ import {
   updateUserProfile,
   upsertTopicProgress,
 } from '@/lib/firestoreService';
+import { hydrateUniversalRecordsFromCloud } from '@/lib/universalCloudSync';
 import {
   ActivityRecord,
   BookmarkRecord,
@@ -119,6 +121,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setAttempts(att);
       setWeakTopics(wt);
       setActivity(act);
+      await hydrateUniversalRecordsFromCloud(uid);
     } catch (err) {
       console.error('Failed loading student data:', err);
     }
@@ -128,6 +131,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     testFirestoreConnection();
     const unsub = onAuthStateChanged(auth, async (user) => {
       setFirebaseUser(user);
+      setAuthError(null);
       if (user) {
         try {
           let existing = await fetchUserProfile(user.uid);
@@ -154,8 +158,33 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           setProfile(existing);
           await loadStudentData(user.uid);
         } catch (err) {
-          console.error('Profile sync error:', err);
-          setAuthError('Could not synchronize your account profile. Please try again.');
+          if (isTransientOfflineError(err)) {
+            console.warn('Firestore profile sync deferred while offline:', err);
+            const fallbackLang = (localStorage.getItem('sr1_guest_lang') as StudyLanguage) || 'en';
+            setProfile((prev) =>
+              prev ?? {
+                uid: user.uid,
+                email: user.email || '',
+                displayName: user.displayName || user.email?.split('@')[0] || 'Student',
+                role: 'student',
+                selectedClass: 12,
+                stream: 'science',
+                selectedSubjects: ['c12-eng-core', 'c12-phy', 'c12-chem', 'c12-math', 'c12-cs'],
+                language: fallbackLang === 'hi' || fallbackLang === 'hinglish' ? fallbackLang : 'en',
+                dailyTargetMinutes: 90,
+                streakDays: 0,
+                totalStudyMinutes: 0,
+                academicSession: '2026-27',
+                onboardingComplete: true,
+              },
+            );
+            setAuthError(
+              'You appear to be offline or behind a restricted network. Signed in locally; cloud sync will resume once connected.',
+            );
+          } else {
+            console.error('Profile sync error:', err);
+            setAuthError('Could not synchronize your account profile. Please try again.');
+          }
         }
       } else {
         setProfile(null);

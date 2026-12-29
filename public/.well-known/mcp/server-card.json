@@ -1,0 +1,60 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/mcp-server-card/v1.json",
+  "protocolVersion": "2025-06-18",
+  "name": "in.satyarajone/study-platform",
+  "title": "SatyaRaj ONE Educational Platform",
+  "description": "Bilingual (English & Hindi) Indian exam preparation resources for CBSE Classes 1–12, JEE Main/Advanced, NEET UG, UPSC CSE, SSC CGL/CHSL, CUET UG, and CLAT UG.",
+  "version": "1.0.0",
+  "serverInfo": {
+    "name": "satyarajone-webmcp",
+    "version": "1.0.0"
+  },
+  "documentationUrl": "https://satyarajone.in/llms.txt",
+  "websiteUrl": "https://satyarajone.in/",
+  "contactEmail": "support@satyarajone.in",
+  "contactPhone": "+917307427221",
+  "transport": {
+    "type": "webmcp",
+    "endpoint": "https://satyarajone.in/"
+  },
+  "capabilities": {
+    "tools": {
+      "listChanged": false
+    },
+    "resources": {
+      "subscribe": false,
+      "listChanged": false
+    }
+  },
+  "tools": [
+    {
+      "name": "search_satyarajone",
+      "description": "Search CBSE Classes 1–12, competitive exam portals, subjects, chapters, and study notes on SatyaRaj ONE."
+    },
+    {
+      "name": "open_chapter",
+      "description": "Open an interactive 7-tab bilingual chapter workspace (CBSE Class 12 Physics, UPSC Polity, SSC Quant, or NEET Biology)."
+    },
+    {
+      "name": "get_platform_info",
+      "description": "Return structured contact details, legal URLs, exam list, and core study pages for SatyaRaj ONE."
+    }
+  ],
+  "resources": [
+    {
+      "uri": "https://satyarajone.in/llms.txt",
+      "name": "SatyaRaj ONE LLM Directory",
+      "mimeType": "text/plain"
+    },
+    {
+      "uri": "https://satyarajone.in/index.md",
+      "name": "SatyaRaj ONE Homepage (Markdown)",
+      "mimeType": "text/markdown"
+    },
+    {
+      "uri": "https://satyarajone.in/sitemap.xml",
+      "name": "SatyaRaj ONE XML Sitemap",
+      "mimeType": "application/xml"
+    }
+  ]
+}

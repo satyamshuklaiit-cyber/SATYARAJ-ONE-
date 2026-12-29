@@ -268,6 +268,23 @@ export function PublicInfoPage({
             <p className="text-sm text-slate-600 dark:text-slate-300 max-w-2xl leading-relaxed">
               Choose a support topic below to submit academic questions, report syllabus or answer-key errors, request technical help, or file a copyright notice directly with the SatyaRaj ONE team.
             </p>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-2 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200">
+              <a href="mailto:support@satyarajone.in" className="text-[#4F46E5] dark:text-indigo-300 hover:underline">
+                support@satyarajone.in
+              </a>
+              <a href="tel:+917307427221" className="hover:text-[#4F46E5] dark:hover:text-indigo-300 tabular-nums">
+                +91 73074 27221
+              </a>
+              <span className="text-slate-500 dark:text-slate-400">
+                @satyarajone:{' '}
+                <a href="https://instagram.com/satyarajone" target="_blank" rel="noopener noreferrer" className="hover:text-[#4F46E5] underline-offset-2 hover:underline">Instagram</a> ·{' '}
+                <a href="https://youtube.com/@satyarajone" target="_blank" rel="noopener noreferrer" className="hover:text-[#4F46E5] underline-offset-2 hover:underline">YouTube</a> ·{' '}
+                <a href="https://x.com/satyarajone" target="_blank" rel="noopener noreferrer" className="hover:text-[#4F46E5] underline-offset-2 hover:underline">X</a> ·{' '}
+                <a href="https://linkedin.com/company/satyarajone" target="_blank" rel="noopener noreferrer" className="hover:text-[#4F46E5] underline-offset-2 hover:underline">LinkedIn</a> ·{' '}
+                <a href="https://facebook.com/satyarajone" target="_blank" rel="noopener noreferrer" className="hover:text-[#4F46E5] underline-offset-2 hover:underline">Facebook</a> ·{' '}
+                <a href="https://t.me/satyarajone" target="_blank" rel="noopener noreferrer" className="hover:text-[#4F46E5] underline-offset-2 hover:underline">Telegram</a>
+              </span>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">

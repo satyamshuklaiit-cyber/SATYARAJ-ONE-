@@ -16,6 +16,7 @@ import { ExamPortalId, RouteState } from '@/types/platform';
 import { useAuth } from '@/contexts/AuthContext';
 import { useFocus } from '@/contexts/FocusContext';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { ExamNewsTicker } from './ExamNewsTicker';
 
 interface HeaderProps {
   route: RouteState;
@@ -77,8 +78,10 @@ export function Header({ route, navigate, onOpenAuth, onOpenSearch }: HeaderProp
       return [
         { label: 'Home', active: route.page === 'home', onClick: () => go({ page: 'home' }) },
         { label: 'Explore Exams', active: route.page === 'exams', onClick: () => go({ page: 'exams' }) },
+        { label: 'Exam Guides', active: route.page === 'exam-guide', onClick: () => go({ page: 'exam-guide' }) },
         { label: 'Study Notes', active: route.page === 'library', onClick: () => go({ page: 'library' }) },
         { label: 'Mock Tests', active: route.page === 'tests' || route.page === 'mega-mock', onClick: () => go({ page: 'tests' }) },
+        { label: 'Blogs', active: route.page === 'blogs', onClick: () => go({ page: 'blogs' }) },
         { label: 'About', active: route.page === 'about' || route.page === 'faq', onClick: () => go({ page: 'about' }) },
       ];
     }
@@ -207,7 +210,8 @@ export function Header({ route, navigate, onOpenAuth, onOpenSearch }: HeaderProp
   };
 
   return (
-    <header className="sticky top-0 z-40 no-print bg-white/95 dark:bg-slate-950/95 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+    <header className="sticky top-0 z-40 no-print bg-white/90 dark:bg-slate-950/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
+      <ExamNewsTicker navigate={navigate} />
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
         {/* Zone 1: Single-line Brand Wordmark */}
         <button

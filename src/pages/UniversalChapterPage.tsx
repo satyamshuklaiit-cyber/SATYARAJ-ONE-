@@ -38,6 +38,7 @@ import {
 import {
   addMistakesToBank,
   getFlashcardStates,
+  getSpacedRevisions,
   getUniversalBookmarks,
   recordChapterStudied,
   setFlashcardState,
@@ -47,6 +48,13 @@ import { FloatingMindmapCanvas } from '@/components/FloatingMindmapCanvas';
 import { MathText } from '@/components/MathText';
 import { exportChapterAsPdf } from '@/utils/pdfExport';
 import { RoutePath } from '@/types/platform';
+import { useAuth } from '@/contexts/AuthContext';
+import {
+  syncMistakesBatchToCloud,
+  syncRevisionToCloud,
+  syncUniversalBookmarkToCloud,
+} from '@/lib/universalCloudSync';
+import { logActivity } from '@/lib/firestoreService';
 
 type TabId =
   | 'overview'
@@ -65,6 +73,7 @@ export function UniversalChapterPage({
   onNavigate: (path: RoutePath, opts?: { universalChapterId?: string }) => void;
 }) {
   const { lang, setLang, t } = useLanguage();
+  const { firebaseUser } = useAuth();
   const [availableChapters, setAvailableChapters] = useState<UniversalChapter[]>(() =>
     getAllCachedUniversalChapters(),
   );
@@ -142,12 +151,33 @@ export function UniversalChapterPage({
           exam: resolved.exam,
           subject: resolved.subject,
         });
+        if (firebaseUser) {
+          const existingRev = getSpacedRevisions().find((r) => r.chapterId === resolved.id);
+          if (existingRev) {
+            syncRevisionToCloud(existingRev).catch(() => undefined);
+          }
+          logActivity(firebaseUser.uid, {
+            kind: 'note',
+            title: `Studied ${resolved.chapterTitle.en}`,
+            subtitle: `${resolved.exam} · ${resolved.subject}`,
+            durationMinutes: 5,
+          }).catch(() => undefined);
+        }
       }
     });
     return () => {
       active = false;
     };
-  }, [chapterId]);
+  }, [chapterId, firebaseUser]);
+
+  // Keep bookmark badge in sync when cloud hydration completes after login
+  useEffect(() => {
+    const syncBm = () => {
+      if (chapter) setBookmarked(getUniversalBookmarks().includes(chapter.id));
+    };
+    window.addEventListener('sr1:progress-updated', syncBm);
+    return () => window.removeEventListener('sr1:progress-updated', syncBm);
+  }, [chapter]);
 
   // Quiz live timer
   useEffect(() => {
@@ -180,7 +210,17 @@ export function UniversalChapterPage({
 
   const handleToggleBookmark = () => {
     if (!chapter) return;
-    setBookmarked(toggleUniversalBookmark(chapter.id));
+    const active = toggleUniversalBookmark(chapter.id);
+    setBookmarked(active);
+    syncUniversalBookmarkToCloud(
+      {
+        chapterId: chapter.id,
+        chapterTitle: chapter.chapterTitle.en,
+        exam: chapter.exam,
+        subject: chapter.subject,
+      },
+      active,
+    ).catch(() => undefined);
   };
 
   const handleFlashcardMark = (status: 'know' | 'revise') => {
@@ -219,6 +259,7 @@ export function UniversalChapterPage({
         };
       });
     addMistakesToBank(mistakes);
+    syncMistakesBatchToCloud(mistakes).catch(() => undefined);
     setSavedMistakeCount(mistakes.length);
   };
 
@@ -284,7 +325,7 @@ export function UniversalChapterPage({
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
       {/* Floating Sticky Chapter Reader Bar */}
-      <div className="sticky top-[74px] sm:top-[82px] z-30 mb-4 no-print">
+      <div className="sticky top-[106px] sm:top-[114px] z-30 mb-4 no-print">
         <div className="glass-dock rounded-2xl px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <button

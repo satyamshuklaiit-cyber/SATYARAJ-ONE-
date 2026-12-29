@@ -265,6 +265,34 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["chapterDocId", "syllabusId", "classLevel", "stream", "subjectName", "chapterNumber", "chapterTitle", "status", "contentJson", "topicsCount", "questionsCount", "updatedBy", "updatedAt"]
+    },
+    "EditorialRegistryItem": {
+      "title": "EditorialRegistryItem",
+      "description": "Master Editorial Database slot (up to 500 tracked articles) with 16 planning fields and 7-gate human approval checklist.",
+      "type": "object",
+      "properties": {
+        "blogId": { "type": "string", "minLength": 3, "maxLength": 32, "pattern": "^[A-Z0-9_\\-]+$" },
+        "category": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "examName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "articleTitle": { "type": "string", "minLength": 3, "maxLength": 220 },
+        "primaryKeyword": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "secondaryKeywords": { "type": "array", "description": "Up to 12 secondary keyword strings" },
+        "searchIntent": { "type": "string", "enum": ["informational", "navigational", "transactional", "commercial", "comparative"] },
+        "priority": { "type": "string", "enum": ["high", "medium", "low"] },
+        "contentType": { "type": "string", "enum": ["evergreen", "news"] },
+        "suggestedUrl": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "^/.*" },
+        "officialSources": { "type": "array", "description": "Up to 10 official source URLs or authority references" },
+        "relatedArticleIds": { "type": "array", "description": "Up to 12 linked blogId references" },
+        "draftStatus": { "type": "string", "enum": ["slot", "planned", "outlined", "drafted", "in_review"] },
+        "factCheckStatus": { "type": "string", "enum": ["pending", "in_progress", "verified", "needs_update"] },
+        "publicationStatus": { "type": "string", "enum": ["not_started", "ready", "published", "archived"] },
+        "qualityChecks": { "type": "object", "description": "7-gate boolean map: originality, facts, grammar, seo, mobile, internalLinks, branding" },
+        "notes": { "type": "string", "maxLength": 1500 },
+        "lastUpdated": { "type": "string", "minLength": 4, "maxLength": 30 },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["blogId", "category", "examName", "articleTitle", "primaryKeyword", "secondaryKeywords", "searchIntent", "priority", "contentType", "suggestedUrl", "officialSources", "relatedArticleIds", "draftStatus", "factCheckStatus", "publicationStatus", "qualityChecks", "notes", "lastUpdated", "updatedBy", "updatedAt"]
     }
   },
   "firestore": {
@@ -323,6 +351,10 @@
     "/cbse_chapters/{chapterDocId}": {
       "schema": { "$ref": "#/entities/CbseFactoryChapterDoc" },
       "description": "Bilingual (English & Hindi) CBSE chapters produced and visually edited in the Content Factory."
+    },
+    "/editorial_registry/{blogId}": {
+      "schema": { "$ref": "#/entities/EditorialRegistryItem" },
+      "description": "Admin-only 500-slot Master Editorial Database tracking article planning, sources, duplicate prevention, and 7-gate publication approval."
     }
   }
 }

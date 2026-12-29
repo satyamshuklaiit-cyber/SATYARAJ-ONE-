@@ -1,0 +1,21 @@
+{
+  "name": "SatyaRaj ONE",
+  "short_name": "SatyaRaj ONE",
+  "description": "One Nation. One Lakshya. One Future. Bilingual Indian EdTech platform for CBSE Classes 1–12, JEE, NEET, UPSC, SSC, CUET, and CLAT.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0C1322",
+  "theme_color": "#0C1322",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

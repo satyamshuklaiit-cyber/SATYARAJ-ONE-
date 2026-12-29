@@ -15,8 +15,8 @@
       property="og:description"
       content="Complete browser-based CBSE learning platform featuring detailed notes, revision guides, mind maps, books, and 5 to 120-minute tests synced across web and mobile."
     />
-    <meta property="og:url" content="https://www.satyarajone.in/" />
-    <meta property="og:image" content="/assets/aistudio/Web_Header_Light_defc74a7.png" />
+    <meta property="og:url" content="https://satyarajone.in/" />
+    <meta property="og:image" content="https://satyarajone.in/assets/aistudio/Web_Header_Light_defc74a7.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="SatyaRaj ONE – CBSE Classes 1–12 &amp; Exam Learning Platform" />
     <meta
@@ -24,7 +24,16 @@
       content="Study smarter with CBSE Classes 1–12 syllabus notes, mind maps, practice questions, and timed examinations on SatyaRaj ONE."
     />
     <meta name="theme-color" content="#0C1322" />
-    <link rel="canonical" href="https://www.satyarajone.in/" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="canonical" href="https://satyarajone.in/" />
+    <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
+    <link rel="alternate" type="text/markdown" title="Markdown Homepage" href="/index.md" />
+    <link rel="llms-txt" type="text/plain" title="LLMs Directory" href="/llms.txt" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -34,21 +43,192 @@
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "EducationalOrganization",
-        "name": "SatyaRaj ONE",
-        "url": "https://www.satyarajone.in",
-        "logo": "https://www.satyarajone.in/assets/aistudio/Web_Header_Light_defc74a7.png",
-        "parentOrganization": {
-          "@type": "Organization",
-          "name": "AJS Group"
-        },
-        "description": "Comprehensive CBSE Classes 1-12 and competitive exam learning platform offering detailed notes, revision materials, mind maps, and timed assessments.",
-        "sameAs": []
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://satyarajone.in/#organization",
+            "name": "SatyaRaj ONE",
+            "alternateName": "AJS Group — SatyaRaj ONE",
+            "url": "https://satyarajone.in/",
+            "logo": "https://satyarajone.in/icon-512.png",
+            "email": "support@satyarajone.in",
+            "telephone": "+917307427221",
+            "description": "Independent Indian educational institution operated by AJS Group serving CBSE Classes 1–12 and national competitive exam aspirants.",
+            "contactPoint": {
+              "@type": "ContactPoint",
+              "contactType": "customer support",
+              "email": "support@satyarajone.in",
+              "telephone": "+917307427221",
+              "url": "https://satyarajone.in/contact",
+              "areaServed": "IN",
+              "availableLanguage": ["English", "Hindi"]
+            },
+            "address": {
+              "@type": "PostalAddress",
+              "addressCountry": "IN"
+            },
+            "parentOrganization": {
+              "@type": "Organization",
+              "name": "AJS Group",
+              "url": "https://satyarajone.in/ajs-group"
+            },
+            "sameAs": [
+              "https://instagram.com/satyarajone",
+              "https://youtube.com/@satyarajone",
+              "https://x.com/satyarajone",
+              "https://linkedin.com/company/satyarajone",
+              "https://facebook.com/satyarajone",
+              "https://t.me/satyarajone"
+            ]
+          },
+          {
+            "@type": "EducationalOrganization",
+            "@id": "https://satyarajone.in/#education",
+            "name": "SatyaRaj ONE",
+            "url": "https://satyarajone.in/",
+            "logo": "https://satyarajone.in/icon-512.png",
+            "email": "support@satyarajone.in",
+            "telephone": "+917307427221",
+            "parentOrganization": { "@id": "https://satyarajone.in/#organization" },
+            "description": "Bilingual (English & Hindi) CBSE Classes 1–12, JEE Main & Advanced, NEET UG, UPSC CSE, SSC CGL & CHSL, CUET UG, and CLAT UG learning platform.",
+            "sameAs": [
+              "https://instagram.com/satyarajone",
+              "https://youtube.com/@satyarajone",
+              "https://x.com/satyarajone",
+              "https://linkedin.com/company/satyarajone",
+              "https://facebook.com/satyarajone",
+              "https://t.me/satyarajone"
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://satyarajone.in/#website",
+            "name": "SatyaRaj ONE",
+            "url": "https://satyarajone.in/",
+            "inLanguage": ["en-IN", "hi-IN"],
+            "publisher": { "@id": "https://satyarajone.in/#organization" },
+            "potentialAction": {
+              "@type": "SearchAction",
+              "target": "https://satyarajone.in/study-material?q={search_term_string}",
+              "query-input": "required name=search_term_string"
+            }
+          },
+          {
+            "@type": "WebApplication",
+            "@id": "https://satyarajone.in/#webapp",
+            "name": "SatyaRaj ONE Study Platform",
+            "url": "https://satyarajone.in/",
+            "applicationCategory": "EducationalApplication",
+            "operatingSystem": "All",
+            "inLanguage": ["en", "hi"],
+            "provider": { "@id": "https://satyarajone.in/#organization" },
+            "description": "Interactive 7-tab bilingual chapters, pan/zoom mindmaps, active recall flashcards, CBSE sample papers, CBT mock tests, and automatic Mistake Bank.",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "INR"
+            }
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://satyarajone.in/#faq",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Which exams and classes are supported on SatyaRaj ONE?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "SatyaRaj ONE covers CBSE Classes 1–12 (Science, Commerce, and Humanities streams with optional subjects) along with JEE Main & Advanced, NEET UG, UPSC CSE (Prelims & Mains), SSC (CGL & CHSL), CUET UG, and CLAT UG."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does SatyaRaj ONE provide bilingual English and Hindi study material?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. The Universal 7-Tab Chapters, NCERT Mastery modules, CBSE Quick Revision Hub, and Daily Current Affairs briefings support instant English and Hindi toggling."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How can I contact SatyaRaj ONE for academic or technical support?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "You can reach SatyaRaj ONE via email at support@satyarajone.in or submit a categorized support request on https://satyarajone.in/contact."
+                }
+              }
+            ]
+          }
+        ]
       }
     </script>
   </head>
   <body class="bg-[#F8FAFC] dark:bg-[#0F172A] text-[#0F172A] dark:text-slate-100 antialiased selection:bg-[#4F46E5]/20 selection:text-[#0F172A] dark:selection:text-white">
-    <div id="root"></div>
+    <div id="root">
+      <main style="max-width:960px;margin:0 auto;padding:32px 20px;font-family:Inter,system-ui,sans-serif;line-height:1.6;">
+        <header>
+          <p><strong>SatyaRaj ONE</strong> — One Nation. One Lakshya. One Future.</p>
+          <h1>Everything You Need to Learn, Practise and Excel</h1>
+          <p>Bilingual (English &amp; Hindi) Indian educational platform operated by AJS Group covering CBSE Classes 1–12, JEE Main &amp; Advanced, NEET UG, UPSC CSE, SSC CGL &amp; CHSL, CUET UG, and CLAT UG.</p>
+        </header>
+        <section>
+          <h2>Core Study Portals</h2>
+          <ul>
+            <li><a href="/cbse-hub">CBSE Study Hub (Classes 1–12)</a></li>
+            <li><a href="/sample-papers">CBSE Sample Papers (Classes 6–12)</a></li>
+            <li><a href="/study-material">Study Notes &amp; Material Library</a></li>
+            <li><a href="/exams/jee">JEE Main &amp; Advanced</a></li>
+            <li><a href="/exams/neet">NEET UG</a></li>
+            <li><a href="/exams/upsc">UPSC CSE (Prelims &amp; Mains)</a></li>
+            <li><a href="/exams/ssc">SSC (CGL &amp; CHSL)</a></li>
+            <li><a href="/exams/cuet">CUET UG</a></li>
+            <li><a href="/exams/clat">CLAT UG</a></li>
+            <li><a href="/tests">CBT Mock Test Centre</a></li>
+            <li><a href="/mistake-bank">Mistake Bank &amp; Error Notebook</a></li>
+          </ul>
+        </section>
+        <section>
+          <h2>About, Contact &amp; Legal</h2>
+          <p>
+            Email: <a href="mailto:support@satyarajone.in">support@satyarajone.in</a> ·
+            Mobile: <a href="tel:+917307427221">+91 73074 27221</a>
+          </p>
+          <p>
+            Social (<code>@satyarajone</code>):
+            <a href="https://instagram.com/satyarajone">Instagram</a> ·
+            <a href="https://youtube.com/@satyarajone">YouTube</a> ·
+            <a href="https://x.com/satyarajone">X</a> ·
+            <a href="https://linkedin.com/company/satyarajone">LinkedIn</a> ·
+            <a href="https://facebook.com/satyarajone">Facebook</a> ·
+            <a href="https://t.me/satyarajone">Telegram</a>
+          </p>
+          <nav aria-label="Exam guides and resources">
+            <a href="/guides">Exam Guides &amp; Syllabuses</a> ·
+            <a href="/guides/upsc-civil-services">UPSC CSE</a> ·
+            <a href="/guides/ssc-cgl">SSC CGL</a> ·
+            <a href="/guides/banking-exams">Banking Exams</a> ·
+            <a href="/guides/railway-exams">Railway Exams</a> ·
+            <a href="/guides/jee-main">JEE Main</a> ·
+            <a href="/guides/neet-ug">NEET UG</a> ·
+            <a href="/guides/cuet-ug">CUET UG</a> ·
+            <a href="/guides/compare-indian-exams">Compare Exams</a> ·
+            <a href="/guides/government-exams-after-graduation">Govt Exams After Graduation</a> ·
+            <a href="/blogs">Blogs &amp; Articles</a>
+          </nav>
+          <nav aria-label="Company and legal links">
+            <a href="/about">About Us</a> ·
+            <a href="/ajs-group">AJS Group</a> ·
+            <a href="/editorial-policy">Editorial Policy</a> ·
+            <a href="/contact">Contact &amp; Help Centre</a> ·
+            <a href="/faq">FAQs</a> ·
+            <a href="/privacy">Privacy Policy</a> ·
+            <a href="/terms">Terms and Conditions</a> ·
+            <a href="/disclaimer">Disclaimer</a> ·
+            <a href="/copyright">Copyright Policy</a>
+          </nav>
+        </section>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

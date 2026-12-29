@@ -360,6 +360,77 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidQualityChecks(qc) {
+      return qc is map
+        && qc.keys().hasAll(['originality', 'facts', 'grammar', 'seo', 'mobile', 'internalLinks', 'branding'])
+        && qc.keys().hasOnly(['originality', 'facts', 'grammar', 'seo', 'mobile', 'internalLinks', 'branding'])
+        && qc.originality is bool
+        && qc.facts is bool
+        && qc.grammar is bool
+        && qc.seo is bool
+        && qc.mobile is bool
+        && qc.internalLinks is bool
+        && qc.branding is bool;
+    }
+
+    function isAllQualityGatesPassed(qc) {
+      return qc.originality == true
+        && qc.facts == true
+        && qc.grammar == true
+        && qc.seo == true
+        && qc.mobile == true
+        && qc.internalLinks == true
+        && qc.branding == true;
+    }
+
+    function isValidEditorialRegistryItem(data, blogId) {
+      return data.keys().hasAll([
+          'blogId', 'category', 'examName', 'articleTitle', 'primaryKeyword',
+          'secondaryKeywords', 'searchIntent', 'priority', 'contentType',
+          'suggestedUrl', 'officialSources', 'relatedArticleIds',
+          'draftStatus', 'factCheckStatus', 'publicationStatus',
+          'qualityChecks', 'notes', 'lastUpdated', 'updatedBy', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'blogId', 'category', 'examName', 'articleTitle', 'primaryKeyword',
+          'secondaryKeywords', 'searchIntent', 'priority', 'contentType',
+          'suggestedUrl', 'officialSources', 'relatedArticleIds',
+          'draftStatus', 'factCheckStatus', 'publicationStatus',
+          'qualityChecks', 'notes', 'lastUpdated', 'updatedBy', 'updatedAt'
+        ])
+        && data.blogId is string && data.blogId == blogId && data.blogId.size() >= 3 && data.blogId.size() <= 32 && data.blogId.matches('^[A-Z0-9_\\-]+$')
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 60
+        && data.examName is string && data.examName.size() >= 1 && data.examName.size() <= 80
+        && data.articleTitle is string && data.articleTitle.size() >= 3 && data.articleTitle.size() <= 220
+        && data.primaryKeyword is string && data.primaryKeyword.size() >= 2 && data.primaryKeyword.size() <= 140
+        && data.secondaryKeywords is list && data.secondaryKeywords.size() <= 12
+        && (data.secondaryKeywords.size() == 0 || data.secondaryKeywords[0] is string)
+        && data.searchIntent in ['informational', 'navigational', 'transactional', 'commercial', 'comparative']
+        && data.priority in ['high', 'medium', 'low']
+        && data.contentType in ['evergreen', 'news']
+        && data.suggestedUrl is string && data.suggestedUrl.size() >= 1 && data.suggestedUrl.size() <= 200 && data.suggestedUrl.matches('^/.*')
+        && data.officialSources is list && data.officialSources.size() <= 10
+        && (data.officialSources.size() == 0 || data.officialSources[0] is string)
+        && data.relatedArticleIds is list && data.relatedArticleIds.size() <= 12
+        && (data.relatedArticleIds.size() == 0 || data.relatedArticleIds[0] is string)
+        && data.draftStatus in ['slot', 'planned', 'outlined', 'drafted', 'in_review']
+        && data.factCheckStatus in ['pending', 'in_progress', 'verified', 'needs_update']
+        && data.publicationStatus in ['not_started', 'ready', 'published', 'archived']
+        && isValidQualityChecks(data.qualityChecks)
+        && (
+          data.publicationStatus != 'published'
+          || (
+            isAllQualityGatesPassed(data.qualityChecks)
+            && data.factCheckStatus == 'verified'
+            && data.officialSources.size() >= 1
+          )
+        )
+        && data.notes is string && data.notes.size() <= 1500
+        && data.lastUpdated is string && data.lastUpdated.size() >= 4 && data.lastUpdated.size() <= 30
+        && data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 160
+        && data.updatedAt is timestamp;
+    }
+
     // 1. Admin RBAC Allowlist
     match /admins/{uid} {
       allow get: if isValidId(uid) && (isOwner(uid) || isAdmin());
@@ -624,6 +695,16 @@ service cloud.firestore {
           )
         );
       allow delete: if isValidId(chapterDocId) && isAdmin();
+    }
+
+    // 10. Master Editorial Database (500-slot internal planning & 7-gate approval tracker; admin-only)
+    match /editorial_registry/{blogId} {
+      allow get: if isValidId(blogId) && isAdmin();
+      allow list: if isAdmin();
+      allow create, update: if isValidId(blogId) && isAdmin()
+        && isValidEditorialRegistryItem(incoming(), blogId)
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(blogId) && isAdmin();
     }
   }
 }

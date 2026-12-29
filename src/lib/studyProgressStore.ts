@@ -230,5 +230,39 @@ export function bumpStudyStreak(addMinutes = 5): LocalStreakStats {
     todayMinutes: Math.min(600, cur.todayMinutes + addMinutes),
   };
   writeJson(STREAK_KEY, next);
+  window.dispatchEvent(new CustomEvent('sr1:progress-updated'));
   return next;
 }
+
+/* ---------- Cloud Hydration Merge Helpers ---------- */
+export function replaceMistakeBankFromMerge(entries: MistakeBankEntry[]): void {
+  const sorted = [...entries].sort((a, b) => b.savedAtMs - a.savedAtMs).slice(0, 300);
+  writeJson(MISTAKE_KEY, sorted);
+  window.dispatchEvent(new CustomEvent('sr1:mistakes-updated'));
+}
+
+export function replaceSpacedRevisionsFromMerge(entries: SpacedRevisionEntry[]): void {
+  if (!entries.length) return;
+  writeJson(REVISION_KEY, entries.slice(0, 40));
+  window.dispatchEvent(new CustomEvent('sr1:progress-updated'));
+}
+
+export function replaceUniversalBookmarksFromMerge(ids: string[]): void {
+  writeJson(BOOKMARK_KEY, Array.from(new Set(ids)));
+  window.dispatchEvent(new CustomEvent('sr1:progress-updated'));
+}
+
+export function setQuickResumeFromCloud(meta: {
+  chapterId: string;
+  chapterTitle: string;
+  exam: string;
+  subject: string;
+  visitedAtMs: number;
+}): void {
+  const cur = getQuickResume();
+  if (!cur || meta.visitedAtMs >= cur.visitedAtMs) {
+    writeJson(RESUME_KEY, meta);
+    window.dispatchEvent(new CustomEvent('sr1:progress-updated'));
+  }
+}
+

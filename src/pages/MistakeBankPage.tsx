@@ -20,6 +20,8 @@ import {
 import { MistakeBankEntry } from '@/types/universalChapter';
 import { MathText } from '@/components/MathText';
 import { RoutePath } from '@/types/platform';
+import { useAuth } from '@/contexts/AuthContext';
+import { deleteMistakeFromCloud, syncMistakeToCloud } from '@/lib/universalCloudSync';
 
 export function MistakeBankPage({
   onNavigate,
@@ -27,6 +29,7 @@ export function MistakeBankPage({
   onNavigate: (path: RoutePath, opts?: { universalChapterId?: string }) => void;
 }) {
   const { lang, t } = useLanguage();
+  const { firebaseUser } = useAuth();
   const [items, setItems] = useState<MistakeBankEntry[]>(() => getMistakeBank());
   const [examFilter, setExamFilter] = useState<string>('ALL');
   const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'resolved' | 'wrong' | 'unattempted'>('all');
@@ -75,7 +78,10 @@ export function MistakeBankPage({
 
   const handleSaveNote = (id: string) => {
     updateMistakeNote(id, noteDraft);
-    setItems(getMistakeBank());
+    const updatedList = getMistakeBank();
+    setItems(updatedList);
+    const found = updatedList.find((x) => x.id === id);
+    if (found) syncMistakeToCloud(found).catch(() => undefined);
     setEditingNoteId(null);
   };
 
@@ -103,6 +109,11 @@ export function MistakeBankPage({
                 'Every wrong or unattempted question from chapter quizzes and CBT mocks is saved here automatically so you can revise weak spots and turn mistakes into marks.',
                 'चैप्टर क्विज़ और CBT मॉक टेस्ट के हर गलत या छूटे हुए प्रश्न यहाँ स्वतः सहेजे जाते हैं ताकि आप कमजोर हिस्सों का त्वरित रिवीज़न कर सकें।',
               )}
+            </p>
+            <p className={`text-xs font-semibold mt-2 ${firebaseUser ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400'}`}>
+              {firebaseUser
+                ? t('Synced to your signed-in account across devices.', 'आपके लॉगिन खाते में सभी डिवाइस पर सुरक्षित।')
+                : t('Saved in this browser — sign in to keep your Mistake Bank across visits.', 'इस ब्राउज़र में सहेजा गया — स्थायी रिकॉर्ड हेतु साइन इन करें।')}
             </p>
           </div>
           {pendingList.length > 0 && (
@@ -198,6 +209,8 @@ export function MistakeBankPage({
                     if (idx === retestItem.correctIndex) {
                       setRetestScore((s) => s + 1);
                       toggleMistakeResolved(retestItem.id);
+                      const updated = getMistakeBank().find((x) => x.id === retestItem.id);
+                      if (updated) syncMistakeToCloud(updated).catch(() => undefined);
                     }
                   }}
                   className={`text-left px-4 py-3 rounded-xl border text-sm font-medium transition-all cursor-pointer disabled:cursor-default ${cls}`}
@@ -352,7 +365,10 @@ export function MistakeBankPage({
                     type="button"
                     onClick={() => {
                       toggleMistakeResolved(m.id);
-                      setItems(getMistakeBank());
+                      const updatedList = getMistakeBank();
+                      setItems(updatedList);
+                      const found = updatedList.find((x) => x.id === m.id);
+                      if (found) syncMistakeToCloud(found).catch(() => undefined);
                     }}
                     className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer ${
                       m.resolved
@@ -368,6 +384,7 @@ export function MistakeBankPage({
                     onClick={() => {
                       removeMistake(m.id);
                       setItems(getMistakeBank());
+                      deleteMistakeFromCloud(m.id).catch(() => undefined);
                     }}
                     className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
                     aria-label="Delete mistake"

@@ -13,24 +13,53 @@ export function Footer({
 }) {
   const { isAdmin } = useAuth();
 
+  const spaLink = (href: string, next: RouteState) => ({
+    href,
+    onClick: (e: React.MouseEvent<HTMLAnchorElement>) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      e.preventDefault();
+      navigate(next);
+    },
+  });
+
   return (
     <footer className="no-print border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 mt-20">
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-14">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-10">
           {/* Brand Column */}
           <div className="lg:col-span-1 space-y-3">
-            <button type="button" onClick={() => navigate({ page: 'home' })} className="cursor-pointer">
+            <a {...spaLink('/', { page: 'home' })} className="inline-block cursor-pointer">
               <BrandMark size="md" />
-            </button>
+            </a>
             <p className="text-[11px] font-semibold tracking-wider text-[#1B4D89] dark:text-[#E0B44A]">
               ONE NATION. ONE LAKSHYA. ONE FUTURE.
             </p>
             <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
               An AJS Group educational institution built for Indian school students, entrance aspirants, and government career learners.
             </p>
-            <p className="text-xs text-slate-500 font-mono">
-              satyarajone.in
-            </p>
+            <div className="space-y-1 text-xs">
+              <p className="text-slate-500 font-mono">satyarajone.in</p>
+              <a
+                href="mailto:support@satyarajone.in"
+                className="block text-[#4F46E5] dark:text-indigo-300 font-medium hover:underline"
+              >
+                support@satyarajone.in
+              </a>
+              <a
+                href="tel:+917307427221"
+                className="block text-slate-700 dark:text-slate-300 font-medium hover:text-[#4F46E5] dark:hover:text-indigo-300 tabular-nums"
+              >
+                +91 73074 27221
+              </a>
+              <div className="flex flex-wrap gap-x-2.5 gap-y-1 pt-2 text-[11px] text-slate-500 dark:text-slate-400">
+                <a href="https://instagram.com/satyarajone" target="_blank" rel="noopener noreferrer" className="hover:text-[#4F46E5] dark:hover:text-indigo-300">Instagram</a>
+                <a href="https://youtube.com/@satyarajone" target="_blank" rel="noopener noreferrer" className="hover:text-[#4F46E5] dark:hover:text-indigo-300">YouTube</a>
+                <a href="https://x.com/satyarajone" target="_blank" rel="noopener noreferrer" className="hover:text-[#4F46E5] dark:hover:text-indigo-300">X</a>
+                <a href="https://linkedin.com/company/satyarajone" target="_blank" rel="noopener noreferrer" className="hover:text-[#4F46E5] dark:hover:text-indigo-300">LinkedIn</a>
+                <a href="https://facebook.com/satyarajone" target="_blank" rel="noopener noreferrer" className="hover:text-[#4F46E5] dark:hover:text-indigo-300">Facebook</a>
+                <a href="https://t.me/satyarajone" target="_blank" rel="noopener noreferrer" className="hover:text-[#4F46E5] dark:hover:text-indigo-300">Telegram</a>
+              </div>
+            </div>
           </div>
 
           {/* Quick Links */}
@@ -40,44 +69,49 @@ export function Footer({
             </h3>
             <ul className="space-y-2.5 text-sm text-slate-600 dark:text-slate-400">
               <li>
-                <button type="button" onClick={() => navigate({ page: 'home' })} className="hover:text-[#0C1322] dark:hover:text-[#E0B44A] cursor-pointer">
+                <a {...spaLink('/', { page: 'home' })} className="hover:text-[#0C1322] dark:hover:text-[#E0B44A] cursor-pointer">
                   Home
-                </button>
+                </a>
               </li>
               <li>
-                <button type="button" onClick={() => navigate({ page: 'cbse-hub' })} className="hover:text-[#0C1322] dark:hover:text-[#E0B44A] cursor-pointer">
+                <a {...spaLink('/cbse-hub', { page: 'cbse-hub' })} className="hover:text-[#0C1322] dark:hover:text-[#E0B44A] cursor-pointer">
                   CBSE Study Hub
-                </button>
+                </a>
               </li>
               <li>
-                <button type="button" onClick={() => navigate({ page: 'sample-papers' })} className="hover:text-[#0C1322] dark:hover:text-[#E0B44A] cursor-pointer">
+                <a {...spaLink('/sample-papers', { page: 'sample-papers' })} className="hover:text-[#0C1322] dark:hover:text-[#E0B44A] cursor-pointer">
                   CBSE Sample Papers
-                </button>
+                </a>
               </li>
               <li>
-                <button type="button" onClick={() => navigate({ page: 'library' })} className="hover:text-[#0C1322] dark:hover:text-[#E0B44A] cursor-pointer">
+                <a {...spaLink('/study-material', { page: 'library' })} className="hover:text-[#0C1322] dark:hover:text-[#E0B44A] cursor-pointer">
                   Study Material
-                </button>
+                </a>
               </li>
               <li>
-                <button type="button" onClick={() => navigate({ page: 'tests' })} className="hover:text-[#0C1322] dark:hover:text-[#E0B44A] cursor-pointer">
+                <a {...spaLink('/tests', { page: 'tests' })} className="hover:text-[#0C1322] dark:hover:text-[#E0B44A] cursor-pointer">
                   Mock Tests
-                </button>
+                </a>
               </li>
               <li>
-                <button type="button" onClick={() => navigate({ page: 'current-affairs' })} className="hover:text-[#0C1322] dark:hover:text-[#E0B44A] cursor-pointer">
+                <a {...spaLink('/blogs', { page: 'blogs' })} className="hover:text-[#0C1322] dark:hover:text-[#E0B44A] cursor-pointer">
+                  Blogs &amp; Exam Guides
+                </a>
+              </li>
+              <li>
+                <a {...spaLink('/current-affairs', { page: 'current-affairs' })} className="hover:text-[#0C1322] dark:hover:text-[#E0B44A] cursor-pointer">
                   Current Affairs
-                </button>
+                </a>
               </li>
               <li>
-                <button type="button" onClick={() => navigate({ page: 'exams' })} className="hover:text-[#0C1322] dark:hover:text-[#E0B44A] cursor-pointer">
+                <a {...spaLink('/exams', { page: 'exams' })} className="hover:text-[#0C1322] dark:hover:text-[#E0B44A] cursor-pointer">
                   Explore Exams
-                </button>
+                </a>
               </li>
               <li>
-                <button type="button" onClick={() => navigate({ page: 'about' })} className="hover:text-[#0C1322] dark:hover:text-[#E0B44A] cursor-pointer">
+                <a {...spaLink('/about', { page: 'about' })} className="hover:text-[#0C1322] dark:hover:text-[#E0B44A] cursor-pointer">
                   About Us
-                </button>
+                </a>
               </li>
             </ul>
           </div>
@@ -100,15 +134,38 @@ export function Footer({
                 ] as const
               ).map(([pid, label]) => (
                 <li key={pid}>
-                  <button
-                    type="button"
-                    onClick={() => navigate({ page: 'portal', portalId: pid })}
+                  <a
+                    {...spaLink(`/exams/${pid}`, { page: 'portal', portalId: pid })}
                     className="hover:text-[#0C1322] dark:hover:text-[#E0B44A] cursor-pointer"
                   >
                     {label}
-                  </button>
+                  </a>
                 </li>
               ))}
+              <li className="pt-2 border-t border-slate-100 dark:border-slate-800">
+                <a
+                  {...spaLink('/guides', { page: 'exam-guide' })}
+                  className="font-medium text-[#1B4D89] dark:text-[#E0B44A] hover:underline cursor-pointer"
+                >
+                  All Exam Guides &amp; Syllabus
+                </a>
+              </li>
+              <li>
+                <a
+                  {...spaLink('/guides/compare-indian-exams', { page: 'exam-guide', guideSlug: 'compare-indian-exams' })}
+                  className="hover:text-[#0C1322] dark:hover:text-[#E0B44A] cursor-pointer"
+                >
+                  Compare Indian Exams
+                </a>
+              </li>
+              <li>
+                <a
+                  {...spaLink('/guides/government-exams-after-graduation', { page: 'exam-guide', guideSlug: 'government-exams-after-graduation' })}
+                  className="hover:text-[#0C1322] dark:hover:text-[#E0B44A] cursor-pointer"
+                >
+                  Govt Exams After Graduation
+                </a>
+              </li>
             </ul>
           </div>
 
@@ -119,54 +176,57 @@ export function Footer({
             </h3>
             <ul className="space-y-2.5 text-sm text-slate-600 dark:text-slate-400">
               <li>
-                <button type="button" onClick={() => navigate({ page: 'contact' })} className="hover:text-[#0C1322] dark:hover:text-[#E0B44A] cursor-pointer">
+                <a {...spaLink('/contact', { page: 'contact' })} className="hover:text-[#0C1322] dark:hover:text-[#E0B44A] cursor-pointer">
                   Contact &amp; Help Centre
-                </button>
+                </a>
               </li>
               <li>
-                <button type="button" onClick={() => navigate({ page: 'faq' })} className="hover:text-[#0C1322] dark:hover:text-[#E0B44A] cursor-pointer">
+                <a {...spaLink('/faq', { page: 'faq' })} className="hover:text-[#0C1322] dark:hover:text-[#E0B44A] cursor-pointer">
                   FAQs
-                </button>
+                </a>
               </li>
               <li>
-                <button type="button" onClick={() => navigate({ page: 'tracker' })} className="hover:text-[#0C1322] dark:hover:text-[#E0B44A] cursor-pointer">
+                <a {...spaLink('/tracker', { page: 'tracker' })} className="hover:text-[#0C1322] dark:hover:text-[#E0B44A] cursor-pointer">
                   Exam Tracker
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => navigate({ page: 'contact', contactCategory: 'content_report' })}
+                <a
+                  {...spaLink('/contact', { page: 'contact', contactCategory: 'content_report' })}
                   className="hover:text-[#0C1322] dark:hover:text-[#E0B44A] cursor-pointer"
                 >
                   Report an Error
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => navigate({ page: 'contact', contactCategory: 'academic' })}
+                <a
+                  {...spaLink('/contact', { page: 'contact', contactCategory: 'academic' })}
                   className="hover:text-[#0C1322] dark:hover:text-[#E0B44A] cursor-pointer"
                 >
                   Ask Academic Doubt
-                </button>
+                </a>
+              </li>
+              <li>
+                <a href="mailto:support@satyarajone.in" className="hover:text-[#0C1322] dark:hover:text-[#E0B44A]">
+                  Email Support
+                </a>
               </li>
               {isAdmin && (
                 <>
                   <li className="pt-2 border-t border-slate-100 dark:border-slate-800">
-                    <button type="button" onClick={() => navigate({ page: 'cbse-factory' })} className="text-[#B88A24] dark:text-[#E0B44A] font-medium hover:underline cursor-pointer">
+                    <a {...spaLink('/cbse-factory', { page: 'cbse-factory' })} className="text-[#B88A24] dark:text-[#E0B44A] font-medium hover:underline cursor-pointer">
                       CBSE Content Factory
-                    </button>
+                    </a>
                   </li>
                   <li>
-                    <button type="button" onClick={() => navigate({ page: 'admin' })} className="text-[#B88A24] dark:text-[#E0B44A] font-medium hover:underline cursor-pointer">
+                    <a {...spaLink('/admin', { page: 'admin' })} className="text-[#B88A24] dark:text-[#E0B44A] font-medium hover:underline cursor-pointer">
                       Admin CMS
-                    </button>
+                    </a>
                   </li>
                   <li>
-                    <button type="button" onClick={() => navigate({ page: 'admin-cbse' })} className="text-[#B88A24] dark:text-[#E0B44A] font-medium hover:underline cursor-pointer">
+                    <a {...spaLink('/admin-cbse', { page: 'admin-cbse' })} className="text-[#B88A24] dark:text-[#E0B44A] font-medium hover:underline cursor-pointer">
                       CBSE Bulk Uploader
-                    </button>
+                    </a>
                   </li>
                 </>
               )}
@@ -180,24 +240,29 @@ export function Footer({
             </h3>
             <ul className="space-y-2.5 text-sm text-slate-600 dark:text-slate-400">
               <li>
-                <button type="button" onClick={() => navigate({ page: 'privacy' })} className="hover:text-[#0C1322] dark:hover:text-[#E0B44A] cursor-pointer">
+                <a {...spaLink('/privacy', { page: 'privacy' })} className="hover:text-[#0C1322] dark:hover:text-[#E0B44A] cursor-pointer">
                   Privacy Policy
-                </button>
+                </a>
               </li>
               <li>
-                <button type="button" onClick={() => navigate({ page: 'terms' })} className="hover:text-[#0C1322] dark:hover:text-[#E0B44A] cursor-pointer">
+                <a {...spaLink('/terms', { page: 'terms' })} className="hover:text-[#0C1322] dark:hover:text-[#E0B44A] cursor-pointer">
                   Terms and Conditions
-                </button>
+                </a>
               </li>
               <li>
-                <button type="button" onClick={() => navigate({ page: 'disclaimer' })} className="hover:text-[#0C1322] dark:hover:text-[#E0B44A] cursor-pointer">
+                <a {...spaLink('/disclaimer', { page: 'disclaimer' })} className="hover:text-[#0C1322] dark:hover:text-[#E0B44A] cursor-pointer">
                   Disclaimer
-                </button>
+                </a>
               </li>
               <li>
-                <button type="button" onClick={() => navigate({ page: 'copyright' })} className="hover:text-[#0C1322] dark:hover:text-[#E0B44A] cursor-pointer">
+                <a {...spaLink('/copyright', { page: 'copyright' })} className="hover:text-[#0C1322] dark:hover:text-[#E0B44A] cursor-pointer">
                   Copyright Policy
-                </button>
+                </a>
+              </li>
+              <li>
+                <a {...spaLink('/editorial-policy', { page: 'editorial-policy' })} className="hover:text-[#0C1322] dark:hover:text-[#E0B44A] cursor-pointer">
+                  Editorial &amp; Correction Policy
+                </a>
               </li>
               <li className="pt-2">
                 <button
